@@ -1,0 +1,27 @@
+name: Hamuul CI (Ghanir 7/7 Gate)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Ruff & Gitleaks
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade ruff
+          choco install gitleaks -y
+      - name: Run Hamuul 7/7 Fail-Closed Gate
+        shell: pwsh
+        env:
+          HARNESS_GLOBAL_DIR: ${{ github.workspace }}
+        run: |
+          python harness2/check_all.py

@@ -1,0 +1,22 @@
+# Hamuul — .gitignore
+__pycache__/
+.ruff_cache/
+*.pyc
+*.sqlite
+*.sqlite-*
+*.log
+*.jsonl
+*.lock
+.governance_lease
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+token*.json
+.env
+.env.*
+!.env.example
+config/config.json
+config/knowledge_graph.json
+config/knowledge_index.sqlite
