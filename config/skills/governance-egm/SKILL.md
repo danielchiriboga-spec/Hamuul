@@ -1,7 +1,7 @@
 ---
 name: governance-egm
 description: >-
-  Protocolo de diseño y auditoría previa (Elephant-Goldfish Model) para Harness².
+  Protocolo de diseño y auditoría previa (Elephant-Goldfish Model) para Hamuul.
   Aplica en arquitectura, código de producción, BD o despliegues: un Elefante con
   contexto redacta design_draft.md y un Pez Dorado stateless lo audita antes de editar.
 metadata:

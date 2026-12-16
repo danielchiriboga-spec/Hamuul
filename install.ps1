@@ -18,7 +18,25 @@ Write-Host "[ANZU] Instalando Hamuul en $dst ..." -ForegroundColor Cyan
 $pyExe = (Get-Command python.exe -ErrorAction Stop).Source
 Write-Host "[URSOC] Python absoluto detectado: $pyExe" -ForegroundColor Green
 
-# 2. Crear estructura destino y copiar archivos base sin sobrescribir secretos ni config.json
+# 2. Respaldar instalacion previa si existen config\skills o harness2 en $dst
+$existingSkills = Join-Path $dst "config\skills"
+$existingH2 = Join-Path $dst "harness2"
+if ((Test-Path $existingSkills) -or (Test-Path $existingH2)) {
+    $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+    $backupDir = Join-Path $dst "backups\pre-install-$stamp"
+    New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
+    foreach ($rel in @("GEMINI.md", "hamuul.py", "config\hooks.json", "config\skills", "harness2")) {
+        $p = Join-Path $dst $rel
+        if (Test-Path $p) {
+            $bDst = Join-Path $backupDir $rel
+            New-Item -ItemType Directory -Path (Split-Path $bDst -Parent) -Force | Out-Null
+            Copy-Item $p $bDst -Recurse -Force
+        }
+    }
+    Write-Host "[TORTOLLA] Respaldo previo creado en $backupDir" -ForegroundColor Yellow
+}
+
+# 3. Crear estructura destino y copiar archivos base sin sobrescribir secretos ni config.json
 $dirs = @("config\skills", "harness2\hooks", "harness2\tests")
 foreach ($d in $dirs) {
     New-Item -ItemType Directory -Path (Join-Path $dst $d) -Force | Out-Null

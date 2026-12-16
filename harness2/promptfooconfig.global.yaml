@@ -2,7 +2,7 @@
 # Validar esquema: npx.cmd --yes promptfoo@latest validate -c promptfooconfig.global.yaml
 # Ejecutar:        npx.cmd --yes promptfoo@latest eval -c promptfooconfig.global.yaml
 
-description: "Harness² Global Behavioral & Adversarial Eval Suite (Hamuul)"
+description: "Hamuul Global Behavioral & Adversarial Eval Suite (Hamuul)"
 
 providers:
   - id: google:gemini-3.5-flash

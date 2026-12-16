@@ -2,14 +2,14 @@
 name: harness-router
 description: >-
   Enrutador semántico (Semantic Router), Entrevistador Socrático (Clarification-First)
-  y Traductor de Dominio a Especificación (Domain-to-Spec) para Harness². Decide
+  y Traductor de Dominio a Especificación (Domain-to-Spec) para Hamuul. Decide
   automáticamente la ruta óptima de ejecución (direct, subagent, swarm, egm+swarm)
   y elimina ambigüedades antes de diseñar o codificar.
 ---
 
-# Harness² Semantic Router, Clarification-First & Domain-to-Spec
+# Hamuul Semantic Router, Clarification-First & Domain-to-Spec
 
-Compuerta de entrada de Harness²: evita sobre-ingeniería en tareas simples y retrabajo en tareas ambiguas o complejas. Para tablas de plugins (`customization://`), comandos slash y atajos de estilo, lee bajo demanda [references/catalog.md](./references/catalog.md).
+Compuerta de entrada de Hamuul: evita sobre-ingeniería en tareas simples y retrabajo en tareas ambiguas o complejas. Para tablas de plugins (`customization://`), comandos slash y atajos de estilo, lee bajo demanda [references/catalog.md](./references/catalog.md).
 
 ---
 

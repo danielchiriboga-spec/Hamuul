@@ -359,7 +359,7 @@ def main() -> int:
         ("4. Canario Real Hook PreToolUse (CWD externo)", gate_hook_canary),
         ("5. Knowledge Graph Atómico + FTS5 Query", gate_knowledge_graph),
         (
-            "6. Ruff Linter (todos los .py de Harness²)",
+            "6. Ruff Linter (todos los .py de Hamuul)",
             (lambda: gate_cmd([ruff_bin, "check", "--no-cache", "--config", str(H2_DIR / "ruff.toml"), *py_files]))
             if ruff_bin
             else (lambda: (False, "ruff no está instalado (FAIL obligatorio)")),

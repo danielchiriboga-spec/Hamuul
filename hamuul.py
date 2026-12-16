@@ -86,11 +86,18 @@ def cmd_ysera(rest: list[str]) -> int:
 
 def cmd_tortolla(rest: list[str]) -> int:
     if rest and rest[0] == "lease":
-        mins = int(rest[1]) if len(rest) > 1 else 10
+        try:
+            mins = int(rest[1]) if len(rest) > 1 else 10
+        except ValueError:
+            print("[ERROR] La duración del lease debe ser un entero entre 1 y 15 minutos.", file=sys.stderr)
+            return 1
         if not (1 <= mins <= 15):
             print("[ERROR] El lease temporal debe estar entre 1 y 15 minutos.", file=sys.stderr)
             return 1
         lease = ROOT / ".governance_lease"
+        if lease.is_symlink() or (lease.exists() and os.stat(lease).st_nlink > 1):
+            print("[ERROR] .governance_lease es un symlink o hardlink; escritura bloqueada.", file=sys.stderr)
+            return 1
         lease.write_text(str(int(time.time()) + mins * 60), encoding="utf-8")
         print(f"TORTOLLA :: .governance_lease activo por {mins} min.")
         return 0

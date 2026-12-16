@@ -1,15 +1,15 @@
 ---
 name: harness-swarm-orchestrator
 description: >-
-  Orquestador de Enjambres (Swarm) integrado a Harness². Guía a los agentes para
+  Orquestador de Enjambres (Swarm) integrado a Hamuul. Guía a los agentes para
   activar la herramienta nativa `swarm` (subordinada al modo elegido en harness-router)
   cuando una tarea requiera trabajo paralelo, múltiples especialidades o auditoría
   aislada Elephant-Goldfish (EGM).
 ---
 
-# Harness² Swarm Orchestrator (Enjambre Controlado)
+# Hamuul Swarm Orchestrator (Enjambre Controlado)
 
-Esta habilidad integra la función nativa de **Enjambre (`swarm`)** de Antigravity dentro del marco **Harness²**.
+Esta habilidad integra la función nativa de **Enjambre (`swarm`)** de Antigravity dentro del marco **Hamuul**.
 
 ---
 
@@ -30,7 +30,7 @@ Activa `swarm` (si el modo lo permite) cuando la tarea cumpla al menos uno de es
 
 ---
 
-## 2. Reglas Operativas del Enjambre bajo Harness²
+## 2. Reglas Operativas del Enjambre bajo Hamuul
 
 ### A. Preparación, Visibilidad y DAG (`depends_on`)
 1. Antes de añadir los primeros workers, nombra el enjambre con `swarm(action="title", title="...")`.

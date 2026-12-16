@@ -1,13 +1,13 @@
 ---
 name: harness-advanced-reasoning
 description: >-
-  Razonamiento estratégico avanzado bajo demanda para Harness²: Árbol de Pensamientos
+  Razonamiento estratégico avanzado bajo demanda para Hamuul: Árbol de Pensamientos
   (Tree of Thoughts - ToT) para comparar alternativas arquitectónicas y
   Evaluación de Riesgos / Simulación de Escenarios (dry-run y matriz de impacto)
   acoplada al Filtro 2 de EGM.
 ---
 
-# Harness² Advanced Reasoning (Tree of Thoughts + Risk Simulation)
+# Hamuul Advanced Reasoning (Tree of Thoughts + Risk Simulation)
 
 Skill modular activada bajo demanda por `harness-router` o por el Agente Elefante antes de comprometerse con un diseño en decisiones de **arquitectura compleja, alto riesgo o impacto irreversible**.
 

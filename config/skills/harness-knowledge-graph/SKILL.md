@@ -1,12 +1,12 @@
 ---
 name: harness-knowledge-graph
 description: >-
-  Índice RAG local FTS5 (BM25) para Harness². Indexa EXPERIENCE.md,
+  Índice RAG local FTS5 (BM25) para Hamuul. Indexa EXPERIENCE.md,
   EXPERIENCE_ARCHIVE.md y skills en knowledge_graph.json y knowledge_index.sqlite
   mediante knowledge_index.py con digest SHA-256 de contenido y publicación atómica.
 ---
 
-# Harness² Knowledge Graph (Índice FTS5 Local)
+# Hamuul Knowledge Graph (Índice FTS5 Local)
 
 Esta habilidad permite consultar de forma rápida y estructurada la memoria viva (`EXPERIENCE.md`, `EXPERIENCE_ARCHIVE.md`) y el catálogo de skills sin cargar archivos completos al contexto cuando la base crezca.
 

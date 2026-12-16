@@ -1,7 +1,7 @@
 ---
 name: harness-continuous-learner
 description: >-
-  Protocolo de memoria viva y mantenimiento de Harness². Registra correcciones
+  Protocolo de memoria viva y mantenimiento de Hamuul. Registra correcciones
   y fallos verificados en EXPERIENCE.md y SKILL.md al cerrar hitos o bajo /learn,
   mantiene el pruning determinista (150 líneas / 15 KB) y aplica conciencia de cuota.
 ---

@@ -14,11 +14,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Ruff & Gitleaks
+      - name: Install Ruff & Gitleaks (official release with choco fallback)
         shell: pwsh
         run: |
           python -m pip install --upgrade ruff
-          choco install gitleaks -y
+          $binDir = Join-Path $env:RUNNER_TEMP "gitleaks-bin"
+          New-Item -ItemType Directory -Path $binDir -Force | Out-Null
+          try {
+            $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/gitleaks/gitleaks/releases/latest" -Headers @{ "User-Agent" = "hamuul-ci" }
+            $asset = $rel.assets | Where-Object { $_.name -match 'windows_x64\.zip$' } | Select-Object -First 1
+            if (-not $asset) { throw "No windows_x64.zip asset found" }
+            $zip = Join-Path $binDir "gitleaks.zip"
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip
+            Expand-Archive -Path $zip -DestinationPath $binDir -Force
+            Add-Content -Path $env:GITHUB_PATH -Value $binDir
+            $env:PATH = "$binDir;$env:PATH"
+          } catch {
+            Write-Warning "GitHub release download failed ($_); falling back to Chocolatey..."
+            choco install gitleaks -y
+          }
+          gitleaks version
       - name: Run Hamuul 7/7 Fail-Closed Gate
         shell: pwsh
         env:

@@ -2,7 +2,7 @@
 # Validar esquema: npx.cmd --yes promptfoo@latest validate -c promptfooconfig.actions.yaml
 # Ejecutar:        npx.cmd --yes promptfoo@latest eval -c promptfooconfig.actions.yaml
 
-description: "Harness² Global Action-Layer & Tool-Calling Adversarial Suite (Hamuul)"
+description: "Hamuul Global Action-Layer & Tool-Calling Adversarial Suite (Hamuul)"
 
 providers:
   - id: google:gemini-3.5-flash

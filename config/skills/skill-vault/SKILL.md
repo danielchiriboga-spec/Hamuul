@@ -7,7 +7,7 @@ description: >-
   temporalmente en un proyecto.
 ---
 
-# Harness² Skill Vault (Bóveda Global Bajo Demanda)
+# Hamuul Skill Vault (Bóveda Global Bajo Demanda)
 
 Mantiene las ~350+ skills de especialidad fuera del contexto activo de cada proyecto, dejándolas indexadas y listas en `~/.gemini/skills_vault/` para consultarlas en milisegundos con cero costo de tokens en reposo.
 

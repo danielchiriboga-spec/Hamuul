@@ -1,12 +1,12 @@
 ---
 name: harness-verification-judge
 description: >-
-  Compuerta de calidad pre-entrega para Harness² basada en Reflexión rápida,
+  Compuerta de calidad pre-entrega para Hamuul basada en Reflexión rápida,
   Cadena de Verificación (CoVe) con evidencia directa (Skip-Level) y checklist
   binario verificable (PASS/FAIL) antes de fusionar ramas o entregar al usuario.
 ---
 
-# Harness² Verification Gate (Reflection + CoVe + Checklist Binario)
+# Hamuul Verification Gate (Reflection + CoVe + Checklist Binario)
 
 Compuerta de salida obligatoria antes de fusionar workspaces `share` del Enjambre o entregar código, arquitectura o activos críticos. Sustituye auto-calificaciones subjetivas por verificaciones binarias reproducibles.
 

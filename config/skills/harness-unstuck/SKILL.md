@@ -1,7 +1,7 @@
 ---
 name: harness-unstuck
 description: >-
-  Desbloqueo práctico y degradación elegante (Plan B / C) para Harness². Cuando una
+  Desbloqueo práctico y degradación elegante (Plan B / C) para Hamuul. Cuando una
   ruta choca con un limitante real (falta CLI local, usuario fuera del PC/en móvil,
   API sin cuota o servicio no conectado), propone de inmediato 2–3 alternativas
   funcionales legítimas en 1 clic sin rendirse pasivamente ni evadir controles de seguridad.

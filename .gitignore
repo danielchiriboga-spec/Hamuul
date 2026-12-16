@@ -1,6 +1,31 @@
-# Hamuul — .gitignore
-__pycache__/
-.ruff_cache/
+# Hamuul — Allowlist estricto para versionar únicamente el ecosistema Hamuul (cero secretos)
+*
+
+# Permitir archivos y estructura propia de Hamuul
+!.gitignore
+!GEMINI.md
+!LICENSE
+!README.md
+!hamuul.py
+!install.ps1
+
+!.github/
+!.github/workflows/
+!.github/workflows/ci.yml
+
+!config/
+!config/EXPERIENCE.md
+!config/EXPERIENCE_ARCHIVE.md
+!config/hooks.json
+!config/skills/
+!config/skills/**
+
+!harness2/
+!harness2/**
+
+# Exclusiones explícitas de cachés, bases, logs, locks, secretos y carpetas locales
+**/__pycache__/
+**/.ruff_cache/
 *.pyc
 *.sqlite
 *.sqlite-*
@@ -16,7 +41,10 @@ credentials*.json
 token*.json
 .env
 .env.*
-!.env.example
 config/config.json
 config/knowledge_graph.json
 config/knowledge_index.sqlite
+config/plugins/
+antigravity/
+backups/
+skills_vault/

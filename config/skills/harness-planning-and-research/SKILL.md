@@ -2,12 +2,12 @@
 name: harness-planning-and-research
 description: >-
   Planificación por hitos y dependencias (Gantt Planner) e Investigación con
-  Síntesis Estructurada (Research Brief) bajo demanda para Harness². Genera
+  Síntesis Estructurada (Research Brief) bajo demanda para Hamuul. Genera
   cronogramas claros (solo en iniciativas multi-hito) y dossiers verificados que
   alimentan al Agente Elefante antes de redactar design_draft.md.
 ---
 
-# Harness² Planning & Research (Gantt Planner + Research Brief)
+# Hamuul Planning & Research (Gantt Planner + Research Brief)
 
 Skill modular activada bajo demanda por `harness-router` cuando una iniciativa requiere investigación profunda previa o coordinación de hitos multi-semana.
 

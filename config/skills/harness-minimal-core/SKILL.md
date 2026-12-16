@@ -2,12 +2,12 @@
 name: harness-minimal-core
 description: >-
   Método de 5 pasos de depuración, poda controlada y prueba mínima indispensable
-  para Harness²: cuestionar requisitos con responsable real, eliminar todo lo
+  para Hamuul: cuestionar requisitos con responsable real, eliminar todo lo
   prescindible, simplificar, acelerar iteración y automatizar al final, verificando
   en pruebas reales el camino que sí se usa y reincorporando solo lo necesario si falla.
 ---
 
-# Harness² Minimal Core (Método de 5 Pasos y Prueba Mínima Indispensable)
+# Hamuul Minimal Core (Método de 5 Pasos y Prueba Mínima Indispensable)
 
 Esta skill evita la sobre-ingeniería, los requisitos heredados sin dueño y la automatización prematura. Se aplica **antes** de diseñar en EGM (`design_draft.md`), al depurar o refactorizar sistemas existentes y antes de introducir automatizaciones o nuevas capas de complejidad.
 
@@ -62,7 +62,7 @@ Antes de podar cualquier componente ejecutable, crea un checkpoint Git (o rama/w
 
 ---
 
-## 3. Integración con Harness² (EGM, Swarm y Memoria)
+## 3. Integración con Hamuul (EGM, Swarm y Memoria)
 
 - **Pre-Flight (`EXPERIENCE.md`):** Consulta `EXPERIENCE.md` antes de podar para no eliminar lecciones ya aprendidas.
 - **Con `governance-egm`:** El Agente Elefante debe justificar en `design_draft.md` el alcance mínimo funcional y qué quedó fuera; el Pez Dorado rechaza complejidad especulativa o automatización prematura sin pruebas del camino usado.

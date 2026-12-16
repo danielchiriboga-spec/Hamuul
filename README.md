@@ -9,7 +9,7 @@
 | Comando | Espíritu / Entidad | Forma / Rol | Responsabilidad en el Sistema |
 | :--- | :--- | :--- | :--- |
 | **`hamuul`** | **Hamuul** | Archidruida (Núcleo) | Orquestador central, `GEMINI.md` y punto de entrada único (`harness-router`, selector de modos y Swarm acotado). |
-| **`hamuul ursoc`** | **Ursoc** | Forma de Oso (Guardián) | Seguridad mecánica `PreToolUse` (`guard.py` allowlist-first, normalización Win32/NT/ADS/hardlinks, auditoría SHA-256), DLP (`pii_guard.py`) y frontera `%USERPROFILE%\.secrets`. |
+| **`hamuul ursoc`** | **Ursoc** | Forma de Oso (Guardián) | Seguridad mecánica `PreToolUse` (`guard.py` allowlist-first, normalización Win32/NT/ADS/hardlinks, auditoría SHA-256), DLP (`pii_guard.py`) y frontera `~\.secrets`. |
 | **`hamuul ashamane`** | **Ashamane** | Forma Felina (Feral) | Ejecución directa rápida (*Fast-Path*), linting (`ruff`), poda mínima en 5 pasos (`harness-minimal-core`) y regla *Stop-Loss* a 2 fallos. |
 | **`hamuul ghanir`** | **G'Hanir** | Árbol Madre (Restauración) | Monitoreo de salud 7/7 (`check_all.py`), rotación automática de logs, auto-reparación de índices corruptos y recuperación (`harness-unstuck`). |
 | **`hamuul elune`** | **Elune** | Lechúcico Lunar (Equilibrio) | Inteligencia y gobernanza: auditoría previa *Elephant-Goldfish* (`governance-egm`), planificación, *Tree of Thoughts* y gestión de plugins `customization://`. |
@@ -30,9 +30,9 @@ cd hamuul
 
 El instalador:
 1. Detecta la ruta absoluta real de `python.exe` (evita el vector `python.cmd` en `cmd.exe`).
-2. Copia el núcleo y las 11 skills portables en `%USERPROFILE%\.gemini`.
+2. Copia el núcleo y las 11 skills portables en `~\.gemini`.
 3. Genera `config/hooks.json` en UTF-8 sin BOM.
-4. Crea `%USERPROFILE%\.secrets` con ACL NTFS exclusiva para tu usuario.
+4. Crea `~\.secrets` con ACL NTFS exclusiva para tu usuario.
 5. Ejecuta `check_all.py` y exige **7/7 PASS**.
 
 ---
