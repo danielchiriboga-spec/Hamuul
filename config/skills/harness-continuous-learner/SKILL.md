@@ -25,3 +25,7 @@ No existe un daemon de fondo que reescriba reglas solo; el agente **propone el d
   - `Conversation > 60K–80K` → ejecutar `/compact` o abrir chat nuevo.
   - `Usage 5h / Weekly < 25%` → activar **Modo Ahorro** (cero `swarm`, mínimas tool calls, subagentes en `flash`) o alternar a Claude/GPT.
 - **Aviso preventivo (cuota y apagado de plugins):** Antes de disparar un `swarm` o al cerrar un hito pesado, recuerda en 1 línea revisar `Usage`; al terminar una tarea que usó un plugin (o si detectas plugins pesados activos sin usar), recuerda en 1 línea apagarlo con `customization://<dir>` sin repetirlo en cada turno.
+
+## 3. Formato de Evidencia y Jerarquía de Cambios
+- **Triada obligatoria en `EXPERIENCE.md`:** Toda lección nueva debe declarar **`cue`** (cuándo aplica), **`lesson`** (regla accionable) y **`evidence`** (evidencia real observada). Si falta evidencia, aplica **`KEEP_BASE`** (no modifiques el harness).
+- **Jerarquía de costo al evolucionar Hamuul:** `1. Skill bajo demanda` → `2. Script determinista` → `3. Subagent` (solo si input grande → respuesta pequeña) → `4. Hook PreToolUse` → `5. Texto always-on` (último recurso; si añades texto, recorta otro para pagarlo).

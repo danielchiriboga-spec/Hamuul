@@ -16,7 +16,8 @@ Compuerta de salida obligatoria antes de fusionar workspaces `share` del Enjambr
 Antes de pasar a la compuerta binaria, ejecuta en orden estricto estas dos etapas secuenciales:
 1. **Etapa 1 — Cumplimiento de Especificación (*Spec Compliance*):** Comprobar que el diff cumple el 100% de los criterios de aceptación solicitados (o de `design_draft.md`) sin cambios fuera de alcance y respetando `EXPERIENCE.md` y el overlay local.
 2. **Etapa 2 — Calidad, Seguridad y *Red-Green*:** En fixes o nueva lógica, exigir evidencia de prueba que reproduzca el fallo antes del cambio (*red*) y pase tras aplicarlo (*green*), verificando evidencia directa (*Skip-Level*) en disco/terminal (rutas, versiones, diffs `share` y salidas reales).
-3. **Regla estricta:** Cualquier dato no verificado debe declararse explícitamente; una ruta o resultado falso fuerza `FAIL`.
+3. **Frontera del entregable y `KEEP_BASE`:** El harness mejora *cómo* trabaja el agente, nunca altera la forma/campos/estructura exacta que pidió el usuario; al comparar variantes de una skill/prompt (*Propose–Probe–Compose*), mantener la base (`KEEP_BASE`) es válido si la variante no demuestra ventaja real.
+4. **Regla estricta:** Cualquier dato no verificado debe declararse explícitamente; una ruta o resultado falso fuerza `FAIL`.
 
 ---
 
