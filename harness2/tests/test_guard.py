@@ -325,6 +325,12 @@ class TestHarnessGuardAdversarial(unittest.TestCase):
             finally:
                 guard.GLOBAL_DIR, guard.ANTIGRAVITY_INTERNAL_DIR = prev_global, prev_ag
 
+    def test_31_quoted_paths_with_spaces_allowed_and_psdrives_still_blocked(self) -> None:
+        self.assertEqual(self._call("run_command", CommandLine='Get-ChildItem "carpeta con espacios"'), "allow")
+        self.assertEqual(self._call("run_command", CommandLine="dir 'otra carpeta/sub dir'"), "allow")
+        self.assertEqual(self._call("run_command", CommandLine='Get-ChildItem -Path "Env:*"'), "force_ask")
+        self.assertEqual(self._call("run_command", CommandLine="gci 'Variable:PATH'"), "force_ask")
+
 
 if __name__ == "__main__":
     unittest.main()

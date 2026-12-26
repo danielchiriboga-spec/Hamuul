@@ -100,7 +100,7 @@ SAFE_CMD_RE = re.compile(
     r"^(?:"
     r"git(?:\.exe)?\s+(?:status|diff|log|rev-parse|ls-files)(?:\s+(?:--short|--stat|--oneline|--grep\s+[A-Za-z0-9._-]+|-[A-Za-z0-9]+|[A-Za-z0-9_./\\:=-]+))*"
     r"|git(?:\.exe)?\s+branch(?:\s+(?:--list|--show-current|-a|--all|-r|--remotes|-v|-vv))*"
-    r"|(?:Get-ChildItem|gci|dir|ls)(?:\s+(?!(?:-(?:Literal)?Path[:=])?(?:Env|Variable|Function|Alias|Cert|HKCU|HKLM|WSMan):(?:\\[:*]?)?)[A-Za-z0-9_./\\:*=-]+)*"
+    r"|(?:Get-ChildItem|gci|dir|ls)(?:\s+(?!(?:-(?:Literal)?Path[:=])?['\"]?(?:Env|Variable|Function|Alias|Cert|HKCU|HKLM|WSMan):(?:\\[:*]?)?)(?:[A-Za-z0-9_./\\:*=-]+|\"[A-Za-z0-9_./\\: -]+\"|'[A-Za-z0-9_./\\: -]+'))*"
     r"|ruff(?:\.exe)?\s+check(?:\s+(?:--no-cache|--select(?:=|\s+)[A-Za-z0-9_,]+|--ignore(?:=|\s+)[A-Za-z0-9_,]+|--exit-zero|-q|--quiet|-v|--verbose|(?!-)[A-Za-z0-9_./\\:]+))*"
     r"|(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+-m\s+unittest\s+discover\s+-s\s+(?:tests|[A-Za-z0-9_./\\:-]+[/\\]tests)(?:\s+(?:-q|-v))*"
     r"|(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+[^\s]*(?:check_all|knowledge_index)\.py(?:\s+(?:--build|--query\s+['\"]?[A-Za-z0-9_.-]+['\"]?|--root\s+['\"]?[A-Za-z0-9_./\\:~$-]+['\"]?|--limit\s+\d+))*"

@@ -341,16 +341,13 @@ def _record_metrics(passed: int, total: int, duration_s: float, gate_results: di
 
 def main() -> int:
     ruff_bin = shutil.which("ruff")
-    py_files = [
-        str(p)
-        for p in sorted(GLOBAL_DIR.rglob("*.py"))
-        if "__pycache__" not in p.parts
-        and ".ruff_cache" not in p.parts
-        and "antigravity" not in p.parts
-        and "skills_vault" not in p.parts
-        and "backups" not in p.parts
-        and "plugins" not in p.parts
+    py_candidates = [
+        p for p in H2_DIR.rglob("*.py")
+        if "__pycache__" not in p.parts and ".ruff_cache" not in p.parts
     ]
+    if (GLOBAL_DIR / "hamuul.py").is_file():
+        py_candidates.append(GLOBAL_DIR / "hamuul.py")
+    py_files = [str(p) for p in sorted(set(py_candidates))]
 
     checks: list[tuple[str, Callable[[], tuple[bool, str]]]] = [
         ("1. Higiene Global, Schema Hooks y Portabilidad", gate_global_hygiene),
