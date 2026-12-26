@@ -1,0 +1,78 @@
+name: Benchmark A/B (Baseline vs Hamuul)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "**.py"
+      - ".github/workflows/benchmark-ab.yml"
+
+jobs:
+  eval-ab:
+    name: Eval - ${{ matrix.mode }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, hamuul]
+
+    steps:
+      - name: Checkout repo limpio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de test
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+          if (Test-Path "requirements.txt") { pip install -r requirements.txt }
+
+      - name: Ejecutar batería de evaluación (${{ matrix.mode }})
+        shell: pwsh
+        run: |
+          $start = Get-Date
+          $summary = @()
+          $summary += "### Resultado: ${{ matrix.mode }}"
+          $summary += "| Prueba | Estado | Tiempo (s) | Notas |"
+          $summary += "| :--- | :--- | :---: | :--- |"
+
+          if ("${{ matrix.mode }}" -eq "hamuul") {
+            # 1. Suite local de Hamuul (check_all.py / pytest)
+            if (Test-Path "check_all.py") {
+              $t0 = Get-Date
+              python check_all.py
+              $status = if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL ($LASTEXITCODE)" }
+              $elapsed = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+              $summary += "| check_all.py | $status | $elapsed | Suite principal |"
+            } else {
+              $summary += "| check_all.py | SKIP | 0 | No encontrado en raiz |"
+            }
+
+            $t0 = Get-Date
+            pytest -q
+            $status = if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL ($LASTEXITCODE)" }
+            $elapsed = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+            $summary += "| pytest (guardrails) | $status | $elapsed | Tests del repo |"
+          } else {
+            # Baseline: entorno limpio sin reglas ni guardrails de Hamuul
+            $summary += "| check_all.py | N/A | 0 | Baseline sin Hamuul |"
+            $summary += "| pytest (guardrails) | N/A | 0 | Baseline sin Hamuul |"
+          }
+
+          # 2. Pruebas comunes de entorno limpio (Terminal-Bench PowerShell)
+          $t0 = Get-Date
+          $pyCount = (Get-ChildItem -Recurse -Filter "*.py" -File | Where-Object { $_.FullName -notmatch "\\(\.git|venv)\\" }).Count
+          $elapsed = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+          $summary += "| Conteo .py (PowerShell) | PASS | $elapsed | $pyCount archivos encontrados |"
+
+          $total = [math]::Round(((Get-Date) - $start).TotalSeconds, 2)
+          $summary += ""
+          $summary += "**Tiempo total del runner:** ${total}s"
+
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
