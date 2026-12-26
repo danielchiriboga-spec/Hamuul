@@ -4,14 +4,17 @@
 # Permitir archivos y estructura propia de Hamuul
 !.gitignore
 !GEMINI.md
+!CONTRIBUTING.md
 !LICENSE
 !README.md
+!SECURITY.md
 !hamuul.py
 !install.ps1
 
 !.github/
 !.github/workflows/
 !.github/workflows/ci.yml
+!.github/PULL_REQUEST_TEMPLATE.md
 
 !config/
 !config/EXPERIENCE.md
