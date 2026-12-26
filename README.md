@@ -1,5 +1,10 @@
 # Hamuul — Sistema Operativo de Control, Seguridad y Memoria para Agentes IA
 
+[![Hamuul CI](https://github.com/danielchiriboga-spec/Hamuul/actions/workflows/ci.yml/badge.svg)](https://github.com/danielchiriboga-spec/Hamuul/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0%20(stdlib)-2ea44f)](./hamuul.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 **Hamuul** es un harness autónomo, ligero (`0` dependencias externas en runtime) y fail-closed para operar agentes de IA en Antigravity (Windows 11 / PowerShell 5.1 / Python 3.12). Combina una constitución compacta (`< 550` tokens), una aduana mecánica `PreToolUse` (*allowlist-first*), redacción DLP anti-PII/secretos, memoria viva indexada en SQLite FTS5 y verificación continua 7/7.
 
 ---
