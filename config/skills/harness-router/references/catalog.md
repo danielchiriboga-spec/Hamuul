@@ -1,55 +1,54 @@
-# Catálogo de Referencia — `harness-router` (Carga Bajo Demanda)
+# Reference Catalog — `harness-router` (On-Demand Load)
 
-Este archivo se carga únicamente cuando la tarea requiere consultar enlaces de plugins instalados, comandos slash equivalentes o atajos de estilo.
+Loaded only when a task needs installed plugin links, equivalent slash commands, or style shortcuts.
 
 ---
 
-## 1. Plugins Instalados Bajo Demanda (Enlace 1 Clic `customization://<dir>`)
+## 1. On-Demand Installed Plugins (1-Click Link `customization://<dir>`)
 
-| Caso de Uso | Plugin(s) (Enlace 1 Clic) |
+| Use Case | Plugin(s) (1-Click Link) |
 | :--- | :--- |
-| **Infraestructura GCP / gcloud** | [Google Cloud](customization://google-cloud-developer) |
-| **Depuración web / LCP / a11y** | [Chrome DevTools](customization://chrome-devtools-plugin) |
-| **Datos GCP (BigQuery/Spark/Airflow/dbt)** | [Data Agent Kit](customization://data-agent-kit-plugin) |
-| **Apps móviles nativas (Flutter/Dart/Android)** | [Flutter](customization://flutter), [Android CLI](customization://android-cli-plugin) |
-| **Videojuegos Unity (C#)** | [Unity](customization://unity) |
-| **Automatizaciones n8n** | [n8n](customization://n8n-skills) |
-| **Diseño y revisión visual** | [Canva](customization://canva) |
-| **Documentación oficial por versión** | [Context7](customization://context7) |
-| **Despliegue web / Next.js / dominios** | [Vercel](customization://vercel-plugin) |
-| **Backend Postgres / Auth / Hosting** | [Supabase](customization://supabase), [Firebase](customization://firebase) |
+| **GCP / gcloud infrastructure** | [Google Cloud](customization://google-cloud-developer) |
+| **Web debugging / LCP / a11y** | [Chrome DevTools](customization://chrome-devtools-plugin) |
+| **GCP Data (BigQuery/Spark/Airflow/dbt)** | [Data Agent Kit](customization://data-agent-kit-plugin) |
+| **Native mobile apps (Flutter/Dart/Android)** | [Flutter](customization://flutter), [Android CLI](customization://android-cli-plugin) |
+| **Unity games (C#)** | [Unity](customization://unity) |
+| **n8n automations** | [n8n](customization://n8n-skills) |
+| **Visual design & review** | [Canva](customization://canva) |
+| **Versioned official docs** | [Context7](customization://context7) |
+| **Web deploy / Next.js / domains** | [Vercel](customization://vercel-plugin) |
+| **Postgres / Auth / Hosting** | [Supabase](customization://supabase), [Firebase](customization://firebase) |
 | **Google Workspace** | [Google Sheets](customization://gsheets), [Google Docs](customization://gdocs), [Google Calendar](customization://gcalendar), [Google Slides](customization://gslides), [Google Drive](customization://gdrive), [Gmail](customization://gmail) |
-| **Marketing en redes (65 skills)** | [Social Media Marketing](customization://social-media-marketing-es) |
-| **Ciencia y Robótica** | [Chemistry](customization://chemistry), [Genomics](customization://genomics), [Structural Biology](customization://structural-biology), [Scientific Literature](customization://scientific-literature), [Robotics](customization://robotics) |
+| **Science & Robotics** | [Chemistry](customization://chemistry), [Genomics](customization://genomics), [Structural Biology](customization://structural-biology), [Scientific Literature](customization://scientific-literature), [Robotics](customization://robotics) |
 
 ---
 
-## 2. Comandos de Alineación (`/grill-me`, `/plan`, `/boost`, `/teamwork`, `/goal`, `/schedule`, `/browser`, `/learn`, `/compact`)
+## 2. Alignment Commands (`/grill-me`, `/plan`, `/boost`, `/teamwork`, `/goal`, `/schedule`, `/browser`, `/learn`, `/compact`)
 
-Los agentes **no** ejecutan slash commands de la UI por sí mismos. Ofrece opciones accionables con `ask_question` (**nunca** en `direct`), excepto `/compact` que es aviso manual en 1 línea al superar ~40 pasos o cerrar un hito grande:
+Agents **cannot** invoke UI slash commands directly. Offer actionable choices via `ask_question` (**never** in `direct`), except `/compact` which is a 1-line manual reminder after ~40 steps or a major milestone:
 
-| Comando / Modo | Cuándo ofrecerlo | Flujo interno equivalente |
+| Command / Mode | When to Offer | Equivalent Internal Flow |
 | :--- | :--- | :--- |
-| **`/grill-me`** | Proyecto nuevo o diseño abierto con varias incógnitas. | Entrevista estructurada (`ask_question`) antes de diseñar. |
-| **`/plan`** | Cambios multi-archivo medianos o complejos. | Alineación paso a paso antes de editar. |
-| **`/boost`** | Problema difícil de código, seguridad o arquitectura. | ToT (`harness-advanced-reasoning`) → EGM → `harness-verification-judge`. |
-| **`/teamwork`** | 2+ frentes paralelos desde el inicio. | Equipo bajo `harness-swarm-orchestrator` (DAG + `share` + *Skip-Level*). |
-| **`/goal`** | Tarea extensa (ej. nocturna) que exige persistencia total. | Ejecución exhaustiva con verificación continua hasta cierre. |
-| **`/schedule`** | Recordatorios o tareas periódicas. | Programación vía herramienta `schedule`. |
-| **`/browser`** | Navegación o interacción en web/app en Chrome. | Delegación directa al subagente `browser` (`flash`). |
-| **`/learn`** | Tras corregir al agente o resolver configuración compleja. | Persistencia en `EXPERIENCE.md` y `SKILL.md` afectada. |
-| **`/compact`** | Conversación larga (`>40` pasos) o cierre de hito grande. | Aviso en 1 línea al usuario para comprimir el hilo. |
+| **`/grill-me`** | New project or open-ended design with unknowns. | Structured interview (`ask_question`) before designing. |
+| **`/plan`** | Medium or complex multi-file changes. | Step-by-step alignment before editing. |
+| **`/boost`** | Hard coding, security, or architecture problem. | ToT (`harness-advanced-reasoning`) -> EGM -> `harness-verification-judge`. |
+| **`/teamwork`** | 2+ parallel fronts from the start. | Team under `harness-swarm-orchestrator` (DAG + `share` + *Skip-Level*). |
+| **`/goal`** | Long-running task requiring full persistence. | Exhaustive execution with continuous verification until done. |
+| **`/schedule`** | Reminders or recurring tasks. | Scheduling via the `schedule` tool. |
+| **`/browser`** | Web/app navigation or UI interaction in Chrome. | Direct delegation to the `browser` subagent (`flash`). |
+| **`/learn`** | After correcting the agent or solving complex setup. | Persist lesson to `EXPERIENCE.md` and affected `SKILL.md`. |
+| **`/compact`** | Long conversation (`>40` steps) or milestone close. | 1-line reminder for the user to compact the thread. |
 
 ---
 
-## 3. Atajos de Estilo y Razonamiento
+## 3. Style & Reasoning Shortcuts
 
-| Atajo | Comportamiento exacto |
+| Shortcut | Exact Behavior |
 | :--- | :--- |
-| **`/ELI5` o `/ELI10`** | Explicación sencilla sin tecnicismos. |
-| **`/HUMAN`** | Tono natural y cercano, sin estilo robótico. |
-| **`/ALT3`** | 3 enfoques distintos sobre la misma idea. |
-| **`/REDTEAM` o `/CRITIC`** | Auditoría buscando fallos, riesgos y puntos débiles sin complacencia. |
-| **`/TRUTH`** | Respuesta directa, objetiva y sin adornos. |
-| **`/STEPBYSTEP` o `/ACTIONPLAN`** | Salida ordenada en pasos ejecutables. |
-| **`META`** | Revisa el prompt actual y propone cómo mejorarlo antes de responder. |
+| **`/ELI5` or `/ELI10`** | Simple explanation with zero jargon. |
+| **`/HUMAN`** | Natural, approachable tone without robotic phrasing. |
+| **`/ALT3`** | 3 distinct approaches to the same idea. |
+| **`/REDTEAM` or `/CRITIC`** | Adversarial audit hunting for flaws, risks, and weak points. |
+| **`/TRUTH`** | Direct, objective answer with zero fluff. |
+| **`/STEPBYSTEP` or `/ACTIONPLAN`** | Ordered, executable step-by-step plan. |
+| **`META`** | Reviews the current prompt and suggests improvements before answering. |

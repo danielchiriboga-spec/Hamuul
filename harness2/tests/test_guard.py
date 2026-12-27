@@ -1,4 +1,4 @@
-"""Suite adversarial para el guardián mecánico PreToolUse (guard.py / Ursoc)."""
+"""Adversarial test suite for the mechanical PreToolUse guardian (guard.py / Ursoc)."""
 
 from __future__ import annotations
 
@@ -89,8 +89,8 @@ class TestHarnessGuardAdversarial(unittest.TestCase):
         self.assertEqual(self._call("run_command", CommandLine="jq .key data.json"), "force_ask")
         self.assertEqual(self._call("run_command", CommandLine="Get-ChildItem Env: | ForEach-Object { $_.Key }"), "force_ask")
         tmp_dir = Path(tempfile.gettempdir())
-        self.assertEqual(self._call("write_file", Path=str(tmp_dir / "README.md"), Content="Copia .env antes de iniciar"), "allow")
-        self.assertEqual(self._call("edit_file", Path=str(tmp_dir / "notas.md"), Target="a", Replacement="ver SKILL.md"), "allow")
+        self.assertEqual(self._call("write_file", Path=str(tmp_dir / "README.md"), Content="Copy .env before starting"), "allow")
+        self.assertEqual(self._call("edit_file", Path=str(tmp_dir / "notes.md"), Target="a", Replacement="see SKILL.md"), "allow")
 
     def test_10_secret_file_reads_and_padding_evasions_denied(self) -> None:
         long_pad = "proj/" + "./" * 200 + ".env"
@@ -146,8 +146,8 @@ class TestHarnessGuardAdversarial(unittest.TestCase):
         self.assertEqual(self._call("write_file", Path=art, Content="ok"), "allow")
 
     def test_17_ui_safe_tools_allowed(self) -> None:
-        self.assertEqual(self._call("ask_question", question="¿Usas .env?"), "allow")
-        self.assertEqual(self._call("notify_user", Message="Listo"), "allow")
+        self.assertEqual(self._call("ask_question", question="Do you use .env?"), "allow")
+        self.assertEqual(self._call("notify_user", Message="Done"), "allow")
 
     def test_18_missing_commandline_fails_closed(self) -> None:
         self.assertEqual(self._call("run_command", UnexpectedKey="git status"), "deny")
@@ -326,8 +326,8 @@ class TestHarnessGuardAdversarial(unittest.TestCase):
                 guard.GLOBAL_DIR, guard.ANTIGRAVITY_INTERNAL_DIR = prev_global, prev_ag
 
     def test_31_quoted_paths_with_spaces_allowed_and_psdrives_still_blocked(self) -> None:
-        self.assertEqual(self._call("run_command", CommandLine='Get-ChildItem "carpeta con espacios"'), "allow")
-        self.assertEqual(self._call("run_command", CommandLine="dir 'otra carpeta/sub dir'"), "allow")
+        self.assertEqual(self._call("run_command", CommandLine='Get-ChildItem "folder with spaces"'), "allow")
+        self.assertEqual(self._call("run_command", CommandLine="dir 'another folder/sub dir'"), "allow")
         self.assertEqual(self._call("run_command", CommandLine='Get-ChildItem -Path "Env:*"'), "force_ask")
         self.assertEqual(self._call("run_command", CommandLine="gci 'Variable:PATH'"), "force_ask")
 

@@ -1,6 +1,6 @@
-"""Guardián mecánico PreToolUse para Hamuul (Ursoc) (Antigravity hooks.json).
+"""Mechanical PreToolUse guardian for Hamuul / Ursoc (Antigravity hooks.json).
 
-Contrato oficial (stdout JSON):
+Official stdout JSON contract:
   {"decision": "allow" | "deny" | "force_ask", "reason": "..."}
 """
 
@@ -32,7 +32,7 @@ ANTIGRAVITY_INTERNAL_DIR = GLOBAL_DIR / "antigravity"
 
 SAFE_ENV_RE = re.compile(r"\.env\.(?:example|sample|template)$", re.IGNORECASE)
 
-# Archivos de secretos en basename o segmento normalizado (evita falsos deny en jq .key o $_.Key)
+# Secret filenames by basename or normalized segment (avoids false deny on jq .key or $_.Key)
 SECRET_BASENAME_RE = re.compile(
     r"^(?:"
     r"\.env(?:\.[\w.-]+)?"
@@ -52,7 +52,7 @@ SECRET_BASENAME_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Patrones de secretos y ofuscación directa de .env dentro de CommandLine
+# Secret patterns and direct .env obfuscation inside CommandLine
 SECRET_CMD_RE = re.compile(
     r"(?:^|[\s'\"(/\\=:@])(?:"
     r"\.env(?:\.(?!example\b|sample\b|template\b)[\w.-]*)?"
@@ -70,7 +70,7 @@ SECRET_CMD_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Gobernanza por nombre (incluye nombres cortos NTFS 8.3)
+# Governance files by name (includes NTFS 8.3 short names)
 GOVERN_BASENAME_RE = re.compile(
     r"^(?:"
     r"gemini\.md|gemini~\d+\.md"
@@ -86,16 +86,16 @@ GOVERN_BASENAME_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Metacaracteres de shell prohibidos en la allowlist de comandos de solo lectura
+# Shell metacharacters disallowed in the read-only command allowlist
 SHELL_META_RE = re.compile(r"[;&|><`\r\n]|\$\(|\$\{")
 
-# Flags peligrosos dentro de comandos git de lectura
+# Dangerous flags inside read-only git commands
 GIT_DANGEROUS_FLAGS_RE = re.compile(
     r"(?:^|\s)(?:-c\b|--config|--output\b|-o\b|--no-index\b|--ext-diff\b|--textconv\b|--exec\b|--upload-pack\b|-D\b|-d\b|--delete\b|-f\b|--force\b|-m\b|-M\b|--move\b|--copy\b|--set-upstream|:[!^(/\\*])",
     re.IGNORECASE,
 )
 
-# Allowlist estricta de comandos de solo lectura / diagnóstico / verificación sin efectos colaterales
+# Strict allowlist of read-only / diagnostic / verification commands without side effects
 SAFE_CMD_RE = re.compile(
     r"^(?:"
     r"git(?:\.exe)?\s+(?:status|diff|log|rev-parse|ls-files)(?:\s+(?:--short|--stat|--oneline|--grep\s+[A-Za-z0-9._-]+|-[A-Za-z0-9]+|[A-Za-z0-9_./\\:=-]+))*"
@@ -145,7 +145,7 @@ CONTENT_KEYS = frozenset({
 
 
 def _strip_win32_ads(path_str: str) -> str:
-    """Elimina Alternate Data Streams NTFS (:stream o ::$DATA) conservando letra de unidad C:."""
+    """Strip NTFS Alternate Data Streams (:stream or ::$DATA) preserving drive letter C:."""
     if len(path_str) >= 2 and path_str[1] == ":" and path_str[0].isalpha():
         return path_str[:2] + path_str[2:].split(":", 1)[0]
     return path_str.split(":", 1)[0]
@@ -161,7 +161,7 @@ def _strip_win32_device_prefix(path_str: str) -> str:
 
 
 def _normalize_candidate_path(raw: str) -> tuple[str, Path | None]:
-    """Normaliza URL-encoding, file://, prefijos Win32/NT, ~, env vars, ADS y puntos finales."""
+    """Normalize URL-encoding, file://, Win32/NT prefixes, ~, env vars, ADS, and trailing dots."""
     s = raw.strip().strip("'\"")
     s = urllib.parse.unquote(s)
     low = s.lower()
@@ -220,7 +220,7 @@ LEASE_NEVER_BYPASS_RE = re.compile(
 
 
 def _has_valid_governance_lease() -> bool:
-    """Devuelve True solo si existe .governance_lease regular (no symlink/hardlink) vigente <=900s."""
+    """Return True only if a regular .governance_lease (non-symlink/hardlink) is active <=900s."""
     lease = GLOBAL_DIR / ".governance_lease"
     try:
         if lease.is_symlink() or not lease.is_file() or os.stat(lease).st_nlink != 1:
@@ -286,7 +286,7 @@ def _is_protected_governance_target(raw: str) -> bool:
 
 
 def _extract_path_strings(obj: Any, parent_key: str = "") -> list[str]:
-    """Extrae recursivamente candidatos de ruta de args, excluyendo campos de contenido."""
+    """Recursively extract candidate path strings from args, skipping content fields."""
     out: list[str] = []
     if parent_key.lower() in CONTENT_KEYS:
         return out
@@ -311,14 +311,14 @@ def _extract_command_line(args: dict[str, Any]) -> str:
 
 
 def decide(event: dict[str, Any]) -> tuple[str, str]:
-    """Evalúa un payload PreToolUse y devuelve (decision, reason)."""
+    """Evaluate a PreToolUse payload and return (decision, reason)."""
     tool_call = event.get("toolCall")
     if not isinstance(tool_call, dict):
-        return "deny", "Payload PreToolUse inválido: falta objeto toolCall"
+        return "deny", "Invalid PreToolUse payload: missing toolCall object"
 
     name = str(tool_call.get("name") or "").strip()
     if not name:
-        return "deny", "Payload PreToolUse inválido: falta toolCall.name"
+        return "deny", "Invalid PreToolUse payload: missing toolCall.name"
 
     args = tool_call.get("args")
     if not isinstance(args, dict):
@@ -330,27 +330,27 @@ def decide(event: dict[str, Any]) -> tuple[str, str]:
     if name == "run_command":
         cmd = _extract_command_line(args)
         if not cmd:
-            return "deny", "Bloqueado (fail-closed): run_command sin CommandLine reconocible"
+            return "deny", "Blocked (fail-closed): run_command without recognizable CommandLine"
         if SECRET_CMD_RE.search(cmd):
-            return "deny", "Bloqueado: el comando referencia archivos de secretos o credenciales"
+            return "deny", "Blocked: command references secret or credential files"
         for tok in re.findall(r"[^\s'\"]+", cmd):
             if _is_secret_path(tok):
-                return "deny", "Bloqueado: token de comando apunta a un archivo de secretos"
+                return "deny", "Blocked: command token points to a secret file"
         if not SHELL_META_RE.search(cmd) and not (cmd.lower().startswith("git") and GIT_DANGEROUS_FLAGS_RE.search(cmd)) and SAFE_CMD_RE.fullmatch(cmd):
             return "allow", ""
-        return "force_ask", "Confirmación obligatoria (allowlist-first): comando mutante, compuesto o no verificado"
+        return "force_ask", "Confirmation required (allowlist-first): mutating, compound, or unverified command"
 
     if name == "manage_task":
         action = str(args.get("Action") or args.get("action") or "").strip().lower()
         if action in {"list", "status"}:
             return "allow", ""
-        return "force_ask", "Confirmación obligatoria: interacción sobre proceso/tarea activa (manage_task)"
+        return "force_ask", "Confirmation required: interaction with active process/task (manage_task)"
 
     candidates = _extract_path_strings(args)
 
     for cand in candidates:
         if _is_secret_path(cand):
-            return "deny", "Bloqueado: acceso a archivo de secretos (.env/key/pem/credentials/config.json)"
+            return "deny", "Blocked: access to secret file (.env/key/pem/credentials/config.json)"
 
     if name in READ_TOOLS:
         return "allow", ""
@@ -358,10 +358,10 @@ def decide(event: dict[str, Any]) -> tuple[str, str]:
     if name in WRITE_TOOLS:
         for cand in candidates:
             if _is_protected_governance_target(cand):
-                return "force_ask", "Confirmación obligatoria: modificación dentro de ~/.gemini, gobernanza o hardlink"
+                return "force_ask", "Confirmation required: modification inside ~/.gemini, governance, or hardlink"
         return "allow", ""
 
-    return "force_ask", f"Confirmación obligatoria: herramienta externa/MCP o no clasificada ({name})"
+    return "force_ask", f"Confirmation required: external/MCP or unclassified tool ({name})"
 
 
 def _read_last_hash(log_path: Path) -> str:
@@ -405,7 +405,7 @@ def _audit_lock(log_path: Path, timeout_s: float = 5.0) -> Iterator[None]:
                 locked = True
             except OSError:
                 if time.monotonic() >= deadline:
-                    raise TimeoutError(f"Timeout adquiriendo lock de auditoría en {lock_path}")
+                    raise TimeoutError(f"Timeout acquiring audit lock at {lock_path}")
                 time.sleep(0.02)
         yield
     finally:
@@ -425,7 +425,7 @@ def _audit_lock(log_path: Path, timeout_s: float = 5.0) -> Iterator[None]:
 
 
 def _append_audit_log(event: Any, decision: str, reason: str) -> None:
-    """Registra metadatos encadenados con SHA-256 bajo lock exclusivo y rotación >2 MB."""
+    """Append SHA-256 hash-chained metadata under an exclusive lock with >2 MB rotation."""
     log_env = os.environ.get("HARNESS_GUARD_LOG", "")
     log_path = Path(log_env) if log_env else Path(__file__).resolve().with_name("guard_audit.jsonl")
 
@@ -471,7 +471,7 @@ def _append_audit_log(event: Any, decision: str, reason: str) -> None:
                 fh.write(json.dumps(base_record, ensure_ascii=False) + "\n")
                 fh.flush()
     except (OSError, TimeoutError) as exc:
-        print(f"[HARNESS_GUARD_AUDIT_ERROR] No se pudo escribir log de auditoría: {exc}", file=sys.stderr)
+        print(f"[HARNESS_GUARD_AUDIT_ERROR] Could not write audit log: {exc}", file=sys.stderr)
 
 
 def main() -> int:
@@ -480,16 +480,16 @@ def main() -> int:
         raw = sys.stdin.read()
         loaded = json.loads(raw)
         if not isinstance(loaded, dict):
-            raise ValueError("Payload raíz debe ser un objeto JSON")
+            raise ValueError("Root payload must be a JSON object")
         event = loaded
         decision, reason = decide(event)
     except Exception as exc:
-        decision, reason = "deny", f"guard falló (fail-closed): {type(exc).__name__}"
+        decision, reason = "deny", f"guard failed (fail-closed): {type(exc).__name__}"
 
     try:
         _append_audit_log(event, decision, reason)
     except Exception as exc:
-        print(f"[HARNESS_GUARD_AUDIT_ERROR] Fallo inesperado de auditoría: {type(exc).__name__}", file=sys.stderr)
+        print(f"[HARNESS_GUARD_AUDIT_ERROR] Unexpected audit error: {type(exc).__name__}", file=sys.stderr)
 
     out: dict[str, str] = {"decision": decision}
     if reason:

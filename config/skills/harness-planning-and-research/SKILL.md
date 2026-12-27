@@ -1,40 +1,38 @@
 ---
 name: harness-planning-and-research
 description: >-
-  Planificación por hitos y dependencias (Gantt Planner) e Investigación con
-  Síntesis Estructurada (Research Brief) bajo demanda para Hamuul. Genera
-  cronogramas claros (solo en iniciativas multi-hito) y dossiers verificados que
-  alimentan al Agente Elefante antes de redactar design_draft.md.
+  On-demand milestone planning (Gantt Planner) and structured research synthesis
+  (Research Brief) for Hamuul. Produces clear schedules (only for multi-milestone
+  initiatives) and verified dossiers feeding the Elephant agent before
+  design_draft.md.
 ---
 
 # Hamuul Planning & Research (Gantt Planner + Research Brief)
 
-Skill modular activada bajo demanda por `harness-router` cuando una iniciativa requiere investigación profunda previa o coordinación de hitos multi-semana.
+Modular skill activated on demand by `harness-router` when an initiative requires deep upfront research or multi-week milestone coordination.
 
 ---
 
-## 1. Investigación y Síntesis (`research_brief.md`)
-
-Antes de diseñar soluciones sobre mercados, APIs, normativas o tecnologías nuevas, produce un dossier conciso (`research_brief.md`) con 5 bloques obligatorios:
-1. **Pregunta Central y Alcance:** Qué decisión debe desbloquear la investigación.
-2. **Hallazgos Verificados (con fuente):** Hechos concretos con URLs, archivos o citas verificadas (listos para CoVe).
-3. **Brechas e Incertidumbres:** Qué NO se pudo confirmar y qué supuestos requieren validación.
-4. **Implicaciones para el Proyecto:** Impacto en cumplimiento, costos, arquitectura o plazos.
-5. **Recomendación Ejecutiva:** Opción sugerida en 3–5 líneas para el Agente Elefante.
+## 1. Research & Synthesis (`research_brief.md`)
+Before designing solutions for new markets, APIs, regulations, or technologies, produce a concise dossier (`research_brief.md`) with 5 mandatory blocks:
+1. **Core Question & Scope:** Which decision the research must unblock.
+2. **Verified Findings (with sources):** Concrete facts with verified URLs, files, or citations (CoVe-ready).
+3. **Gaps & Uncertainties:** What could NOT be confirmed and which assumptions need validation.
+4. **Project Implications:** Impact on compliance, cost, architecture, or schedule.
+5. **Executive Recommendation:** Suggested path in 3-5 lines for the Elephant agent.
 
 ---
 
-## 2. Planificación y Desglose (`gantt-planner`, solo iniciativas multi-hito)
+## 2. Planning & Breakdown (`gantt-planner`, multi-milestone only)
+For projects with multiple dependent phases, produce a structured Markdown plan (and a Mermaid `flowchart LR` diagram if visual timeline helps):
 
-Para proyectos con múltiples fases, hitos o entregables dependientes, genera un plan estructurado en Markdown (y diagrama `flowchart LR` en Mermaid si se requiere visualización):
-
-| ID | Fase / Hito | Responsable / Agente | Depende de | Duración Est. | Entregable Verificable | Ruta Crítica |
+| ID | Phase / Milestone | Owner / Agent | Depends On | Est. Duration | Verifiable Deliverable | Critical Path |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| `M1` | Investigación y Brief | `research` | — | 1 día | `research_brief.md` | Sí |
-| `M2` | Diseño EGM | `elefante` + `pez-dorado` | `M1` | 1 día | `design_draft.md` (`APPROVED`) | Sí |
-| `M3` | Ejecución en Olas DAG | `swarm` (`share`) | `M2` | 2–3 días | Código + pruebas en verde | Sí |
-| `M4` | Validación CoVe/Checklist + HITL | `harness-verification-judge` | `M3` | 0.5 días | Checklist binario `PASS` + OK humano | Sí |
+| `M1` | Research & Brief | `research` | - | 1 day | `research_brief.md` | Yes |
+| `M2` | EGM Design | `elephant` + `goldfish` | `M1` | 1 day | `design_draft.md` (`APPROVED`) | Yes |
+| `M3` | DAG Wave Execution | `swarm` (`share`) | `M2` | 2-3 days | Code + passing tests | Yes |
+| `M4` | CoVe/Binary Gate + HITL | `harness-verification-judge` | `M3` | 0.5 days | Binary `PASS` + human OK | Yes |
 
-### Reglas del Gantt Planner
-- Toda tarea debe tener **un entregable verificable** y dependencias explícitas (compatibles con `depends_on` del DAG de `harness-swarm-orchestrator`).
-- Señala siempre la **ruta crítica** (qué retrasos afectan la fecha final) y los **puntos de control HITL** (Semáforo Rojo).
+### Gantt Planner Rules
+- Every task must have **one verifiable deliverable** and explicit dependencies (compatible with `depends_on` in `harness-swarm-orchestrator`).
+- Always mark the **critical path** and **Red HITL checkpoints**.

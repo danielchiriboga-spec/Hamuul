@@ -1,7 +1,7 @@
-"""Indexador local de Grafo de Conocimiento (RAG estructurado) para Hamuul (Malorne).
+"""Local Knowledge Graph indexer (structured RAG) for Hamuul (Malorne).
 
-Indexa EXPERIENCE.md, EXPERIENCE_ARCHIVE.md y skills usando exclusivamente la
-librería estándar de Python + SQLite FTS5 con SHA-256 de contenido y publicación atómica.
+Indexes EXPERIENCE.md, EXPERIENCE_ARCHIVE.md, and skills using only the Python
+standard library + SQLite FTS5 with SHA-256 content digests and atomic publishing.
 """
 
 from __future__ import annotations
@@ -88,9 +88,9 @@ def _parse_experience(path: Path, rel_source: str) -> list[dict[str, Any]]:
             continue
         if line.startswith("## "):
             header = _normalize_text(line[3:].strip())
-            if "protocolo" in header or "reglas base" in header:
+            if "protocolo" in header or "reglas base" in header or "protocol" in header or "base rules" in header:
                 section = "rule"
-            elif "ganador" in header or "playbook" in header:
+            elif "ganador" in header or "playbook" in header or "winning" in header:
                 section = "win"
             else:
                 section = "lesson"
@@ -202,7 +202,7 @@ def _build_lock(root: Path, timeout_s: float = 10.0) -> Iterator[None]:
                 locked = True
             except OSError:
                 if time.monotonic() >= deadline:
-                    raise TimeoutError(f"Timeout adquiriendo lock de índice en {lock_path}")
+                    raise TimeoutError(f"Timeout acquiring index lock at {lock_path}")
                 time.sleep(0.05)
         yield
     finally:
@@ -244,7 +244,7 @@ def _collect_indexed_sources(root: Path) -> list[Path]:
 
 
 def _compute_sources_digest(root: Path) -> str:
-    """Calcula SHA-256 sobre los bytes reales de todas las fuentes indexadas."""
+    """Compute SHA-256 over the raw bytes of all indexed source files."""
     h = hashlib.sha256()
     for src in _collect_indexed_sources(root):
         rel = str(src.relative_to(root)).replace("\\", "/")
@@ -299,7 +299,7 @@ def _write_sqlite_fts_atomic(root: Path, nodes: list[dict[str, Any]]) -> None:
             conn.commit()
             check = conn.execute("PRAGMA integrity_check").fetchone()
             if not check or check[0] != "ok":
-                raise sqlite3.DatabaseError(f"Integrity check fallido: {check}")
+                raise sqlite3.DatabaseError(f"Integrity check failed: {check}")
 
         for attempt in range(5):
             try:
@@ -319,7 +319,7 @@ def _write_sqlite_fts_atomic(root: Path, nodes: list[dict[str, Any]]) -> None:
 
 def build_graph(root: Path) -> dict[str, Any]:
     if not root.exists() or not root.is_dir():
-        raise FileNotFoundError(f"Directorio raíz no existe: {root}")
+        raise FileNotFoundError(f"Root directory does not exist: {root}")
 
     with _build_lock(root):
         digest = _compute_sources_digest(root)
@@ -387,7 +387,7 @@ def _is_index_stale(root: Path, graph_path: Path) -> bool:
 
 def query_graph(root: Path, term: str, limit: int = 10) -> dict[str, Any]:
     if not root.exists() or not root.is_dir():
-        raise FileNotFoundError(f"Directorio raíz no existe: {root}")
+        raise FileNotFoundError(f"Root directory does not exist: {root}")
 
     graph_path = root / "knowledge_graph.json"
     db_path = root / "knowledge_index.sqlite"
@@ -454,11 +454,11 @@ def query_graph(root: Path, term: str, limit: int = 10) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Indexador de Grafo de Conocimiento Hamuul")
-    parser.add_argument("--build", action="store_true", help="Construye índice JSON + SQLite FTS5")
-    parser.add_argument("--query", type=str, default=None, help="Consulta nodos relevantes en JSON")
-    parser.add_argument("--root", type=str, default=None, help="Directorio raíz del workspace")
-    parser.add_argument("--limit", type=int, default=10, help="Máximo de resultados para --query")
+    parser = argparse.ArgumentParser(description="Hamuul Knowledge Graph Indexer")
+    parser.add_argument("--build", action="store_true", help="Build JSON + SQLite FTS5 index")
+    parser.add_argument("--query", type=str, default=None, help="Query relevant nodes as JSON")
+    parser.add_argument("--root", type=str, default=None, help="Workspace root directory")
+    parser.add_argument("--limit", type=int, default=10, help="Maximum results for --query")
     args = parser.parse_args(argv)
 
     root = Path(args.root) if args.root else Path(__file__).resolve().parent
@@ -469,7 +469,7 @@ def main(argv: list[str] | None = None) -> int:
             count = len(graph["nodes"])
             print(f"NODES={count}")
             if count == 0:
-                print("[ERROR] Índice construido con 0 nodos (fuentes ausentes o vacías)", file=sys.stderr)
+                print("[ERROR] Index built with 0 nodes (missing or empty sources)", file=sys.stderr)
                 return 1
             return 0
         if args.query is not None:

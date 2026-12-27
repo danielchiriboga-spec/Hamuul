@@ -1,13 +1,13 @@
-# Política de Seguridad — Hamuul
+# Security Policy — Hamuul
 
-La seguridad mecánica (`PreToolUse` allowlist-first, normalización Win32/NT/ADS y DLP anti-PII) es el núcleo de **Hamuul**. Agradecemos los reportes responsables de bypasses y vulnerabilidades.
+Mechanical security (`PreToolUse` allowlist-first, Win32/NT/ADS path normalization, and anti-PII DLP) is the core of **Hamuul**. We welcome responsible reports of bypasses and vulnerabilities.
 
-## Qué Reportar
-- **Bypass de `guard.py`:** cualquier payload JSON `PreToolUse` que devuelva `"allow"` cuando debería devolver `"deny"` (acceso a secretos) o `"force_ask"` (comandos mutantes, PSDrives sensibles, pathspecs mágicos o gobernanza).
-- **Fugas en `pii_guard.py`:** secretos reales no redactados, vectores de ReDoS o evasión de `restore_pii()`.
-- **Integridad / Concurrencia:** corrupción o race conditions en `guard_audit.jsonl`, `.governance_lease` o `knowledge_index.py`.
+## What to Report
+- **`guard.py` bypasses:** any reproducible `PreToolUse` JSON payload returning `"allow"` when it should return `"deny"` (secret access) or `"force_ask"` (mutating commands, sensitive PSDrives, Git magic pathspecs, or governance edits).
+- **`pii_guard.py` leaks:** unredacted real-world secret formats, ReDoS vectors, or `restore_pii()` evasion.
+- **Integrity / Concurrency:** corruption or race conditions in `guard_audit.jsonl`, `.governance_lease`, or `knowledge_index.py`.
 
-## Cómo Reportar
-1. Si la vulnerabilidad es explotable en instalaciones reales, usa **GitHub Security Advisories** (*Security → Report a vulnerability*) en lugar de abrir un Issue público.
-2. Incluye: archivo y línea exacta, payload/PoC reproducible, resultado actual vs. esperado y versión de Python/SO.
-3. **Nunca** incluyas claves reales, tokens ni datos personales en el reporte (usa ejemplos sintéticos).
+## How to Report
+1. For exploitable vulnerabilities affecting real installations, use **GitHub Security Advisories** (*Security -> Report a vulnerability*) instead of opening a public Issue.
+2. Include: exact file and line number, reproducible payload/PoC, actual vs. expected result, and Python/OS version.
+3. **Never** include real keys, tokens, or personal data in reports (use synthetic examples only).

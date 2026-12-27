@@ -1,62 +1,62 @@
 ---
 name: harness-router
 description: >-
-  Enrutador semántico (Semantic Router), Entrevistador Socrático (Clarification-First)
-  y Traductor de Dominio a Especificación (Domain-to-Spec) para Hamuul. Decide
-  automáticamente la ruta óptima de ejecución (direct, subagent, swarm, egm+swarm)
-  y elimina ambigüedades antes de diseñar o codificar.
+  Semantic Router, Socratic Interviewer (Clarification-First), and Domain-to-Spec
+  translator for Hamuul. Automatically selects the optimal execution path
+  (direct, subagent, swarm, egm+swarm) and removes ambiguity before design or
+  coding.
 ---
 
 # Hamuul Semantic Router, Clarification-First & Domain-to-Spec
 
-Compuerta de entrada de Hamuul: evita sobre-ingeniería en tareas simples y retrabajo en tareas ambiguas o complejas. Para tablas de plugins (`customization://`), comandos slash y atajos de estilo, lee bajo demanda [references/catalog.md](./references/catalog.md).
+Entry gate for Hamuul: prevents over-engineering on simple tasks and rework on ambiguous or complex ones. For installed plugin links (`customization://`), slash commands, and style shortcuts, load [references/catalog.md](./references/catalog.md) on demand.
 
 ---
 
-## 1. Enrutador Semántico (`Semantic Router`)
+## 1. Semantic Router
 
-| Ruta | Criterio | Acción |
+| Route | Criterion | Action |
 | :--- | :--- | :--- |
-| **`direct`** | Pregunta puntual, lectura rápida o edición menor de 1 archivo sin impacto en arquitectura ni producción. | **Fast-Path:** responder o editar en 1 turno omitiendo `EXPERIENCE.md`, EGM, Swarm y verificadores. |
-| **`subagent`** | Tarea acotada pero intensiva en lectura, investigación o especialidad única. | Delegar a 1 `invoke_subagent` (`flash`/`flash_lite` por defecto). |
-| **`swarm`** | 2+ frentes paralelos independientes sin cambios críticos de arquitectura/producción. | Activar `swarm` bajo `harness-swarm-orchestrator` (solo si el modo elegido lo permite). |
-| **`egm+swarm`** | Arquitectura, código de producción, BD, automatizaciones críticas o despliegues. | `governance-egm` → `APPROVED_BY_GOLDFISH` → ejecución paralela y compuerta `harness-verification-judge`. |
+| **`direct`** | Quick question, fast read, or minor 1-file edit with no architecture/production impact. | **Fast-Path:** reply or edit in 1 turn skipping `EXPERIENCE.md`, EGM, Swarm, and heavy QA. |
+| **`subagent`** | Scoped but read-intensive task, research, or single specialty. | Delegate to 1 `invoke_subagent` (`flash`/`flash_lite` by default). |
+| **`swarm`** | 2+ independent parallel fronts without critical architecture/production changes. | Activate `swarm` under `harness-swarm-orchestrator` (only if selected mode permits). |
+| **`egm+swarm`** | Architecture, production code, DB schemas, critical automations, or deploys. | `governance-egm` -> `APPROVED_BY_GOLDFISH` -> parallel execution & `harness-verification-judge`. |
 
-### Selector de Modo al Iniciar Tarea (1 Clic) y Conciencia de Cuota
-- **Regla de inicio:** Al recibir una tarea nueva no trivial (si el usuario no indicó el modo y no es `direct`), presenta primero un selector `ask_question` en 1 clic:
-  1. `(Recommended) Normal (Equilibrado)` — flujo estándar, subagentes de soporte en `flash`/`flash_lite`, aviso antes de escalar a `swarm`.
-  2. `Modo Ahorro (Cuota Baja)` — cero `swarm`, mínimas lecturas/tool calls, subagentes solo en `flash`/`flash_lite`, sin EGM salvo riesgo crítico, y aviso si conviene alternar a Claude/GPT.
-  3. `Modo Boost / Profundo (EGM + Swarm)` — `harness-advanced-reasoning` + `governance-egm` + `swarm` DAG + `harness-verification-judge`.
-- **Disparadores inmediatos (sin preguntar):** si el usuario ya indicó el modo (`"modo ahorro"`, `"cuota baja"`, `"normal"`, `"/boost"`, `"/teamwork"`, `"/plan"`) o compartió captura de `Usage < 25%`, aplica directamente.
-- **Transparencia de cuota:** los agentes no ven `%` de `Context Window` ni `Usage`; antes de lanzar `swarm` o tras cerrar un hito pesado, recuerda en 1 línea revisar `Usage`.
+### 1-Click Mode Selector & Quota Awareness
+- **Startup rule:** On any new non-trivial task (if the user did not specify a mode and it is not `direct`), present a 1-click `ask_question` selector first:
+  1. `(Recommended) Normal (Balanced)` — standard flow, support subagents on `flash`/`flash_lite`, notify before scaling to `swarm`.
+  2. `Saver Mode (Low Quota)` — zero `swarm`, minimal reads/tool calls, `flash`/`flash_lite` subagents only, no EGM except critical risk, and notify when alternating models helps.
+  3. `Boost / Deep Mode (EGM + Swarm)` — `harness-advanced-reasoning` + `governance-egm` + DAG `swarm` + `harness-verification-judge`.
+- **Immediate triggers (no prompt):** if the user already specified the mode (`"saver mode"`, `"low quota"`, `"normal"`, `"/boost"`, `"/teamwork"`, `"/plan"`) or shared `Usage < 25%`, apply directly.
+- **Quota transparency:** agents cannot see `Context Window` or `Usage` percentages; before launching `swarm` or after closing a heavy milestone, remind the user in 1 line to check `Usage`.
 
-### Ciclo de Vida de Plugins (1 Clic)
-- **Encender:** si una tarea no trivial necesita un plugin apagado, entrega su enlace `[Nombre](customization://<dir>)` (ver [references/catalog.md](./references/catalog.md)); nunca emitas `<plugin-card>` para plugins ya instalados.
-- **Apagar:** al cerrar la tarea donde se usó un plugin —o 1 sola vez si hay plugins pesados activos sin usar (`vercel-plugin`, `canva`, `supabase`, `firebase`, `google-cloud-developer`, `chrome-devtools-plugin`, `social-media-marketing-es`)— recuerda en 1 línea apagarlo con su enlace `customization://<dir>`.
+### Plugin Lifecycle (1 Click)
+- **Enable:** when a non-trivial task needs a disabled plugin, provide its `[Name](customization://<dir>)` link (see [references/catalog.md](./references/catalog.md)); never emit `<plugin-card>` for already-installed plugins.
+- **Disable:** when finishing a task that used a plugin—or once if heavy idle plugins are active (`vercel-plugin`, `canva`, `supabase`, `firebase`, `google-cloud-developer`, `chrome-devtools-plugin`)—remind in 1 line to disable it via `customization://<dir>`.
 
-### Skills Bajo Demanda
-- Roadmap/investigación extensa → `harness-planning-and-research`
-- Decisión arquitectónica compleja/riesgo → `harness-advanced-reasoning`
-- Consulta filtrada en memoria extensa → `harness-knowledge-graph`
-- Especialidad fuera de skills activas → `skill-vault` (`python ~/.gemini/skills_vault/skill_vault.py search "<tema>"`)
-- Deriva diseño vs. código / READMEs → `egm-drift-report` / `egm-bootstrap`
-- Bloqueo técnico o relevo móvil → `harness-unstuck`
-
----
-
-## 2. Entrevistador Socrático (`Clarification-First`) y Opciones en 1 Clic
-- Ante ambigüedad alta (objetivo abierto, restricciones faltantes o impacto irreversible), detén el diseño y haz 2–4 preguntas quirúrgicas vía `ask_question` (o texto conciso si son abiertas).
-- Toda oferta accionable de modos, comandos o próximos pasos (**nunca** en `direct`) se presenta con `ask_question` (excepción: `/compact`, que el usuario dispara desde la UI).
-- **Honestidad radical:** si la propuesta tiene fallos lógicos, riesgo innecesario o una ruta más simple, dilo de frente antes de diseñar o ejecutar.
+### On-Demand Skills
+- Extensive roadmap/research -> `harness-planning-and-research`
+- Complex architectural/risk decision -> `harness-advanced-reasoning`
+- Filtered lookup over large memory -> `harness-knowledge-graph`
+- Specialty outside active skills -> `skill-vault` (`python ~/.gemini/skills_vault/skill_vault.py search "<topic>"`)
+- Design vs. code drift / READMEs -> `egm-drift-report` / `egm-bootstrap`
+- Technical block or mobile relay -> `harness-unstuck`
 
 ---
 
-## 3. Traductor de Dominio (`Domain-to-Spec`)
-En tareas complejas **no arquitectónicas** (sin EGM), sintetiza en 5 puntos verificables antes de ejecutar:
-1. **Problema y resultado esperado** (cómo se mide).
-2. **Restricciones de dominio** (reglas de `EXPERIENCE.md` y overlay local).
-3. **Entradas, salidas y archivos afectados** (rutas exactas).
-4. **Nivel HITL inicial** (Verde / Amarillo / Rojo).
-5. **Criterios de aceptación verificables** (comandos o pruebas objetivas).
+## 2. Clarification-First & 1-Click Options
+- Under high ambiguity (open-ended goal, missing constraints, or irreversible impact), pause design and ask 2-4 surgical questions via `ask_question`.
+- Present all actionable mode/command/next-step offers (**never** in `direct`) via `ask_question` (exception: `/compact`, triggered by the user in the UI).
+- **Radical honesty:** if a proposal has logical flaws, unnecessary risk, or a simpler path, state it upfront before designing or coding.
 
-*(En tareas de arquitectura o producción cubiertas por `governance-egm`, pasa directo a la **Fase 1 — Elefante** en `design_draft.md` para evitar duplicar el resumen).*
+---
+
+## 3. Domain-to-Spec Translator
+For complex **non-architectural** tasks (without EGM), summarize in 5 verifiable points before executing:
+1. **Problem & expected outcome** (how success is measured).
+2. **Domain constraints** (`EXPERIENCE.md` rules and local overlay).
+3. **Inputs, outputs & affected files** (exact paths).
+4. **Initial HITL level** (Green / Yellow / Red).
+5. **Verifiable acceptance criteria** (objective commands or tests).
+
+*(For architecture or production tasks covered by `governance-egm`, go straight to **Phase 1 — Elephant** in `design_draft.md` to avoid duplicating summaries).*

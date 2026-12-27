@@ -1,31 +1,31 @@
 ---
 name: harness-continuous-learner
 description: >-
-  Protocolo de memoria viva y mantenimiento de Hamuul. Registra correcciones
-  y fallos verificados en EXPERIENCE.md y SKILL.md al cerrar hitos o bajo /learn,
-  mantiene el pruning determinista (150 líneas / 15 KB) y aplica conciencia de cuota.
+  Living memory and maintenance protocol for Hamuul. Records verified corrections
+  and lessons into EXPERIENCE.md and SKILL.md on milestone close or /learn,
+  enforces deterministic pruning (150 lines / 15 KB), and applies quota awareness.
 ---
 
-# Harness Continuous Learner (Memoria Viva y Mantenimiento)
+# Harness Continuous Learner (Living Memory & Maintenance)
 
-Esta skill define cómo se actualiza la memoria operativa (`EXPERIENCE.md` y `SKILL.md`) sin depender de hooks inexistentes ni inflar el contexto.
+Defines how operational memory (`EXPERIENCE.md` and `SKILL.md`) is updated without relying on background daemons or bloating context.
 
-## 1. Cuándo Se Dispara (Comportamiento Real)
-No existe un daemon de fondo que reescriba reglas solo; el agente **propone el diff y escribe únicamente con aprobación humana** (reforzado mecánicamente por `config/hooks.json` → `guard.py`) en 3 momentos concretos:
-1. **Pre-Flight (solo tareas complejas o con reglas locales):** Leer `EXPERIENCE.md` (o consultar con `harness-knowledge-graph` si es extenso).
-2. **Tras corrección del usuario o fallo técnico resuelto:** Identificar la causa raíz y proponer una regla concisa y verificable para `EXPERIENCE.md` y la `SKILL.md` afectada.
-3. **Al invocar `/learn` o cerrar un hito reutilizable:** Consolidar el aprendizaje en disco y verificar con `python ~/.gemini/harness2/check_all.py` y `python ~/.gemini/harness2/knowledge_index.py --build --root ~/.gemini/config`.
+## 1. When It Triggers (Real Behavior)
+No background daemon rewrites rules autonomously; the agent **proposes a diff and writes only with human approval** (mechanically enforced by `config/hooks.json` -> `guard.py`) in 3 moments:
+1. **Pre-Flight (complex tasks or local rules):** Read `EXPERIENCE.md` (or query via `harness-knowledge-graph` when large).
+2. **After user correction or resolved technical failure:** Identify root cause and propose a concise, verifiable rule for `EXPERIENCE.md` and the affected `SKILL.md`.
+3. **On `/learn` or reusable milestone close:** Consolidate the lesson on disk and verify with `python ~/.gemini/harness2/check_all.py` and `python ~/.gemini/harness2/knowledge_index.py --build --root ~/.gemini/config`.
 
-## 2. Poda, Compactación y Conciencia de Cuota (`Context Pruning & Quota`)
-- **Umbral de `EXPERIENCE.md`:** Al superar **150 líneas** o **15 KB**, archivar las entradas antiguas en `EXPERIENCE_ARCHIVE.md` conservando el encabezado y las **últimas 20 entradas** (`0` tokens externos).
-- **Compactación del chat (`/compact`):** Los agentes no pueden invocar `/compact`; al cerrar un hito grande o superar `~40` pasos, sugiere en 1 línea al usuario ejecutar `/compact`.
-- **Consulta ligera:** Cuando la memoria sea extensa, usa `harness-knowledge-graph` (`knowledge_index.py --query`) para inyectar solo los nodos relevantes.
-- **Semáforo compartido de cuota (los agentes no ven el panel de la UI):**
-  - `Instructions and tools > 20K` → apagar plugins/MCP ociosos con `customization://<dir>`.
-  - `Conversation > 60K–80K` → ejecutar `/compact` o abrir chat nuevo.
-  - `Usage 5h / Weekly < 25%` → activar **Modo Ahorro** (cero `swarm`, mínimas tool calls, subagentes en `flash`) o alternar a Claude/GPT.
-- **Aviso preventivo (cuota y apagado de plugins):** Antes de disparar un `swarm` o al cerrar un hito pesado, recuerda en 1 línea revisar `Usage`; al terminar una tarea que usó un plugin (o si detectas plugins pesados activos sin usar), recuerda en 1 línea apagarlo con `customization://<dir>` sin repetirlo en cada turno.
+## 2. Pruning, Compaction & Quota Awareness
+- **`EXPERIENCE.md` threshold:** When exceeding **150 lines** or **15 KB**, archive older entries in `EXPERIENCE_ARCHIVE.md` keeping the header and the **latest 20 entries** (`0` external tokens).
+- **Chat compaction (`/compact`):** Agents cannot run `/compact`; after a major milestone or `~40` steps, suggest in 1 line that the user run `/compact`.
+- **Lightweight lookup:** When memory grows, use `harness-knowledge-graph` (`knowledge_index.py --query`) to inject only relevant nodes.
+- **Shared quota traffic light (agents cannot read the UI quota panel):**
+  - `Instructions and tools > 20K` -> disable idle plugins/MCP via `customization://<dir>`.
+  - `Conversation > 60K-80K` -> run `/compact` or open a new chat.
+  - `Usage 5h / Weekly < 25%` -> switch to **Saver Mode** (zero `swarm`, minimal tool calls, `flash` subagents) or alternate models.
+- **Preventive reminder:** Before launching a `swarm` or after a heavy milestone, remind the user in 1 line to check `Usage`; after finishing a task that used a plugin, remind in 1 line to disable it via `customization://<dir>`.
 
-## 3. Formato de Evidencia y Jerarquía de Cambios
-- **Triada obligatoria en `EXPERIENCE.md`:** Toda lección nueva debe declarar **`cue`** (cuándo aplica), **`lesson`** (regla accionable) y **`evidence`** (evidencia real observada). Si falta evidencia, aplica **`KEEP_BASE`** (no modifiques el harness).
-- **Jerarquía de costo al evolucionar Hamuul:** `1. Skill bajo demanda` → `2. Script determinista` → `3. Subagent` (solo si input grande → respuesta pequeña) → `4. Hook PreToolUse` → `5. Texto always-on` (último recurso; si añades texto, recorta otro para pagarlo).
+## 3. Evidence Format & Component Cost Hierarchy
+- **Mandatory triad in `EXPERIENCE.md`:** Every new lesson must state **`cue`** (when it applies), **`lesson`** (actionable rule), and **`evidence`** (real observed evidence). Without evidence, apply **`KEEP_BASE`** (do not modify the harness).
+- **Cost hierarchy when evolving Hamuul:** `1. On-demand Skill` -> `2. Deterministic Script` -> `3. Subagent` (only when large input -> small answer) -> `4. PreToolUse Hook` -> `5. Always-on Prose` (last resort; if you add prose, cut other prose to pay for it).

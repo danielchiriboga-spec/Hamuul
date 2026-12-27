@@ -1,42 +1,39 @@
 ---
 name: harness-advanced-reasoning
 description: >-
-  Razonamiento estratégico avanzado bajo demanda para Hamuul: Árbol de Pensamientos
-  (Tree of Thoughts - ToT) para comparar alternativas arquitectónicas y
-  Evaluación de Riesgos / Simulación de Escenarios (dry-run y matriz de impacto)
-  acoplada al Filtro 2 de EGM.
+  On-demand advanced strategic reasoning for Hamuul: Tree of Thoughts (ToT) to
+  compare architectural alternatives and Risk Evaluation / Scenario Simulation
+  (dry-run and impact matrix) coupled with EGM Filter 2.
 ---
 
 # Hamuul Advanced Reasoning (Tree of Thoughts + Risk Simulation)
 
-Skill modular activada bajo demanda por `harness-router` o por el Agente Elefante antes de comprometerse con un diseño en decisiones de **arquitectura compleja, alto riesgo o impacto irreversible**.
+Modular skill activated on demand by `harness-router` or the Elephant agent before committing to a design on **complex architecture, high-risk, or irreversible decisions**.
 
 ---
 
-## 1. Árbol de Pensamientos (`Tree of Thoughts - ToT`)
-
-Cuando existan múltiples enfoques técnicos o estratégicos válidos:
-1. **Generar 2 a 3 ramas candidatas** (ej. Opción A: mínima/incremental, Opción B: modular/escalable, Opción C: alternativa disruptiva).
-2. **Comparar cada rama en tabla contra 4 criterios objetivos** (sin auto-puntuación inflada):
-   - Simplicidad y mantenibilidad
-   - Escalabilidad y rendimiento
-   - Seguridad / cumplimiento normativo
-   - Costo / tiempo de implementación y reversibilidad
-3. **Podar ramas inferiores** y documentar en `design_draft.md` por qué se eligió la rama ganadora y qué trade-offs se aceptaron.
+## 1. Tree of Thoughts (`ToT`)
+When multiple valid technical or strategic approaches exist:
+1. **Generate 2-3 candidate branches** (e.g., Option A: minimal/incremental, Option B: modular/scalable, Option C: disruptive alternative).
+2. **Compare each branch in a table across 4 objective criteria** (no inflated self-scoring):
+   - Simplicity & maintainability
+   - Scalability & performance
+   - Security / compliance
+   - Cost / implementation time & reversibility
+3. **Prune weaker branches** and document in `design_draft.md` why the winning branch was chosen and which trade-offs were accepted.
 
 ---
 
-## 2. Evaluación de Riesgos y Simulación de Escenarios (`Risk Matrix & Dry-Run`)
+## 2. Risk Evaluation & Scenario Simulation (`Risk Matrix & Dry-Run`)
+Before approving critical changes in EGM Filter 2 (or any Red HITL action):
 
-Antes de aprobar cambios críticos en el Filtro 2 de EGM (o antes de cualquier acción con impacto real en Semáforo Rojo):
-
-### A. Matriz de Riesgo Pre-Ejecución
-| Riesgo | Probabilidad (B/M/A) | Impacto (B/M/A) | Mitigación Concreta | Plan de Rollback |
+### A. Pre-Execution Risk Matrix
+| Risk | Likelihood (L/M/H) | Impact (L/M/H) | Concrete Mitigation | Rollback Plan |
 | :--- | :---: | :---: | :--- | :--- |
-| Sobrescritura / pérdida de datos | — | — | Snapshot Git + `workspace: "share"` | `git checkout -- <archivo>` / `git revert` |
-| Cuotas / límites de API | — | — | Batching, backoff, caché | Degradación segura (`flash`) |
-| Fuga de secretos / compliance | — | — | `gitleaks` + `guard.py` + `pii_guard.py` | Bloqueo pre-merge (`check_all.py`) |
+| Data overwrite / loss | - | - | Git snapshot + `workspace: "share"` | `git checkout -- <file>` / `git revert` |
+| API quota / rate limits | - | - | Batching, backoff, cache | Safe fallback (`flash`) |
+| Secret leak / compliance | - | - | `gitleaks` + `guard.py` + `pii_guard.py` | Pre-merge gate (`check_all.py`) |
 
-### B. Simulación (*What-If* / *Dry-Run*)
-- Simula al menos **2 escenarios adversos** (*worst-case*: entrada vacía/corrupta, fallo de red/permisos, concurrencia) antes de escribir código.
-- Si existe un modo `--dry-run`, `--check` o pruebas en directorio temporal, ejecútalo obligatoriamente antes de aplicar cambios sobre datos reales.
+### B. Simulation (*What-If* / *Dry-Run*)
+- Simulate at least **2 adverse scenarios** (*worst-case*: empty/corrupt input, network/permission failure, concurrency) before writing code.
+- Whenever `--dry-run`, `--check`, or temporary-directory testing exists, run it before mutating real data.

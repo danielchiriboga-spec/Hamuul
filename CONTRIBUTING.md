@@ -1,18 +1,18 @@
-# Contribuir a Hamuul
+# Contributing to Hamuul
 
-¡Gracias por ayudar a endurecer y mejorar **Hamuul**! Este proyecto sigue una filosofía estricta de **mínima complejidad, cero dependencias externas en runtime y verificación fail-closed**.
+Thank you for helping harden and improve **Hamuul**! This project follows a strict philosophy of **minimal complexity, zero external runtime dependencies, and fail-closed verification**.
 
-## Principios de Aceptación de PRs
-1. **Cero dependencias externas en runtime:** el núcleo (`hamuul.py`, `guard.py`, `pii_guard.py`, `knowledge_index.py`, `check_all.py`) usa únicamente librería estándar de Python 3.12 + SQLite FTS5.
-2. **Regla `KEEP_BASE`:** todo cambio en `GEMINI.md` o en skills debe demostrar mejora real y mantener `GEMINI.md < 550` tokens.
-3. **Jerarquía de costo:** prefiere `Skill bajo demanda → Script determinista → Hook PreToolUse → Texto always-on` (último recurso).
-4. **TDD *Red-Green*:** cualquier corrección de seguridad o bug en `guard.py`, `pii_guard.py` o `knowledge_index.py` debe incluir una prueba unitaria en `harness2/tests/` que falle sin el parche y pase con él.
+## PR Acceptance Principles
+1. **Zero external runtime dependencies:** core modules (`hamuul.py`, `guard.py`, `pii_guard.py`, `knowledge_index.py`, `check_all.py`) use only the Python 3.12 standard library + built-in SQLite FTS5.
+2. **`KEEP_BASE` rule:** any change to `GEMINI.md` or skills must demonstrate real improvement and keep `GEMINI.md < 550` tokens.
+3. **Component cost hierarchy:** prefer `On-demand Skill -> Deterministic Script -> PreToolUse Hook -> Always-on Prose` (last resort).
+4. **Red-Green TDD:** any security or logic fix in `guard.py`, `pii_guard.py`, or `knowledge_index.py` must include a unit test in `harness2/tests/` that fails without the patch and passes with it.
 
-## Verificación Obligatoria Antes de Abrir un PR
-Ejecuta la compuerta fail-closed 7/7 desde la raíz del repositorio:
+## Mandatory Pre-PR Verification
+Run the 7/7 fail-closed gate from the repository root:
 
 ```powershell
 python hamuul.py ghanir
 ```
 
-Todos los PRs deben pasar **7/7 compuertas** (`GEMINI < 550` tok, imports autónomos, suite adversarial completa, Canario real `6/6`, FTS5, `ruff` en `0` y `gitleaks` en `0`).
+Every PR must pass **7/7 gates** (`GEMINI < 550` tok, standalone imports, full adversarial suite, 6/6 real canary, FTS5 query, `ruff` 0 errors, and `gitleaks` 0 leaks).

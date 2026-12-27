@@ -1,40 +1,41 @@
 ---
 name: governance-egm
 description: >-
-  Protocolo de diseño y auditoría previa (Elephant-Goldfish Model) para Hamuul.
-  Aplica en arquitectura, código de producción, BD o despliegues: un Elefante con
-  contexto redacta design_draft.md y un Pez Dorado stateless lo audita antes de editar.
+  Pre-implementation design and audit protocol (Elephant-Goldfish Model) for
+  Hamuul. Applies to architecture, production code, DB schemas, or deploys: a
+  context-rich Elephant writes design_draft.md and a stateless Goldfish audits it
+  before any edits.
 metadata:
   model: inherit
 ---
 
-# Protocolo de Gobernanza: Elephant-Goldfish Model (EGM)
+# Governance Protocol: Elephant-Goldfish Model (EGM)
 
-## Cuándo Aplica (y Cuándo NO)
-- **Aplica:** arquitectura nueva, cambios de producción, esquemas de BD, automatizaciones críticas o despliegues.
-- **NO aplica:** preguntas `direct`, ajustes menores de texto/docs, scripts exploratorios o correcciones triviales de 1 archivo.
-- **Regla de honestidad:** la compuerta EGM es disciplinaria en el agente (y verificable en revisión/CI); nunca sella un borrador trivial ni un stub vacío.
+## When It Applies (and When NOT)
+- **Applies:** new architecture, production changes, DB schemas, critical automations, or deploys.
+- **Does NOT apply:** `direct` questions, minor text/doc edits, exploratory scripts, or trivial 1-file fixes.
+- **Honesty rule:** the EGM gate is disciplined in the agent (and verifiable in review/CI); never stamp a trivial draft or empty stub.
 
 ---
 
-## Flujo Único EGM (3 Fases)
+## Single EGM Flow (3 Phases)
 
-### Fase 1: Modo Elefante (Diseño con Contexto)
-1. **Pre-Flight:** Lee `EXPERIENCE.md` (o consulta con `harness-knowledge-graph`) y el brief `Domain-to-Spec` de `harness-router`. Para alto riesgo, apoya la decisión con `harness-advanced-reasoning`.
-2. **Restricción:** No escribir código final durante el borrador.
-3. **Entregable (`design_draft.md`):** Debe iniciar con `STATUS: DRAFT` e incluir 5 secciones sustantivas:
-   - `## 1. Objetivo y Alcance` (qué resuelve y qué queda fuera)
-   - `## 2. Arquitectura y Archivos Afectados` (rutas exactas y componentes)
-   - `## 3. Lógica y Flujo de Datos` (paso a paso y manejo de errores)
-   - `## 4. Seguridad y Cumplimiento` (permisos, secretos, overlay local si existe)
-   - `## 5. Criterios de Aceptación` (comandos y pruebas verificables)
+### Phase 1: Elephant Mode (Context-Rich Design)
+1. **Pre-Flight:** Read `EXPERIENCE.md` (or query via `harness-knowledge-graph`) and the `Domain-to-Spec` brief from `harness-router`. For high-risk choices, support with `harness-advanced-reasoning`.
+2. **Constraint:** Write zero final production code during the draft.
+3. **Deliverable (`design_draft.md`):** Must start with `STATUS: DRAFT` and include 5 substantive sections:
+   - `## 1. Objective & Scope` (what it solves and what is out of scope)
+   - `## 2. Architecture & Affected Files` (exact paths and components)
+   - `## 3. Logic & Data Flow` (step-by-step and error handling)
+   - `## 4. Security & Compliance` (permissions, secrets, local overlay if any)
+   - `## 5. Acceptance Criteria` (verifiable commands and tests)
 
-### Fase 2: Modo Pez Dorado (Auditoría Stateless — Flujo Único)
-El auditor se instancia **sin memoria previa** (`history=[]` / sin `fork`), recibiendo únicamente `design_draft.md` y los archivos referenciados:
-- **EGM Ligero (cambio medio o refactor acotado):** Lanza en paralelo `egm-design` + `egm-implementation-readiness` (del plugin oficial `egm`), añadiendo `egm-zoom-out` si hay riesgo de sobre-ingeniería.
-- **EGM Profundo (arquitectura mayor o alto riesgo):** Ejecuta el circuito completo del plugin `egm` (`egm-design`, `egm-implementation-readiness`, `egm-codebase-details`, `egm-comprehension`, `egm-synthesizer`).
-- **Fallback único (si el plugin `egm` está apagado):** Lanza 1 subagente `research` en modelo `flash` con los 3 filtros (Comprensión, Riesgos/Edge Cases y Preparación para Ejecución).
+### Phase 2: Goldfish Mode (Stateless Audit — Single Flow)
+The auditor is spawned **with zero prior memory** (`history=[]` / no `fork`), receiving only `design_draft.md` and referenced files:
+- **Light EGM (medium change or scoped refactor):** Run `egm-design` + `egm-implementation-readiness` in parallel (official `egm` plugin), adding `egm-zoom-out` if over-engineering risk exists.
+- **Deep EGM (major architecture or high risk):** Run the full `egm` plugin circuit (`egm-design`, `egm-implementation-readiness`, `egm-codebase-details`, `egm-comprehension`, `egm-synthesizer`).
+- **Single fallback (when `egm` plugin is disabled):** Launch 1 `research` subagent on `flash` covering all 3 filters (Comprehension, Risks/Edge Cases, and Implementation Readiness).
 
-### Fase 3: Resolución, Sello y Post-Mortem
-- **Si hay hallazgos bloqueantes (`FAIL`):** El Elefante corrige `design_draft.md`; al alcanzar **3 fallos** (`>= 3`), escala obligatoriamente a **Semáforo Rojo HITL**. Si surge un patrón reutilizable, propón el diff para `EXPERIENCE.md`.
-- **Si aprueba (`PASS`):** Actualiza la cabecera de `design_draft.md` a `STATUS: APPROVED_BY_GOLDFISH`, crea respaldo/snapshot Git y libera la ejecución.
+### Phase 3: Resolution, Stamp & Post-Mortem
+- **On blocking findings (`FAIL`):** Elephant revises `design_draft.md`; after **3 failures** (`>= 3`), escalate to **Red HITL**. If a reusable pattern emerges, propose a diff to `EXPERIENCE.md`.
+- **On approval (`PASS`):** Update `design_draft.md` header to `STATUS: APPROVED_BY_GOLDFISH`, create a Git snapshot, and release execution.

@@ -1,11 +1,11 @@
-## Resumen del Cambio
-- **Espíritu / subsistema afectado:** (`hamuul` / `ursoc` / `ashamane` / `ghanir` / `elune` / `anzu` / `malorne` / `tortolla` / `ysera`)
-- **Problema que resuelve:**
-- **Evidencia *Red-Green* (si aplica):**
+## Change Summary
+- **Affected spirit / subsystem:** (`hamuul` / `ursoc` / `ashamane` / `ghanir` / `elune` / `anzu` / `malorne` / `tortolla` / `ysera`)
+- **Problem solved:**
+- **Red-Green evidence (if applicable):**
 
-## Checklist Binario Obligatorio (`PASS / FAIL`)
-- [ ] `python hamuul.py ghanir` pasa **7/7 compuertas** (incluyendo `ruff` en `0` y `gitleaks` en `0`).
-- [ ] Cero dependencias externas agregadas al runtime de Python.
-- [ ] Cero secretos, datos personales o rutas locales hardcodeadas.
-- [ ] Si se modificó `GEMINI.md`, sigue estrictamente `< 550` tokens.
-- [ ] Si es un fix de seguridad/lógica, incluye test de regresión en `harness2/tests/`.
+## Mandatory Binary Checklist (`PASS / FAIL`)
+- [ ] `python hamuul.py ghanir` passes **7/7 gates** (including `ruff` 0 errors and `gitleaks` 0 leaks).
+- [ ] Zero external Python runtime dependencies added.
+- [ ] Zero secrets, personal data, or hardcoded local paths.
+- [ ] If `GEMINI.md` was modified, it remains strictly `< 550` tokens.
+- [ ] If this is a security/logic fix, a regression test was added to `harness2/tests/`.

@@ -1,8 +1,8 @@
-# Memoria Global de Experiencia (Hamuul — Registro Episódico)
-Registro de lecciones técnicas verificadas universales y patrones ganadores. El agente propone el diff y solo escribe con aprobación humana (`guard.py` / `force_ask`). Al superar `150` líneas o `15 KB`, archivar lo antiguo en `EXPERIENCE_ARCHIVE.md`.
+# Global Experience Memory (Hamuul — Episodic Log)
+Verified universal technical lessons and winning patterns. The agent proposes a diff and writes only with human approval (`guard.py` / `force_ask`). When exceeding `150` lines or `15 KB`, archive older entries in `EXPERIENCE_ARCHIVE.md`.
 
-## Historial de Lecciones Verificadas
-- **[plugin-on-demand-catalog]:** Si una tarea requiere un plugin apagado (Vercel, Supabase, Canva, Context7, Workspace u otros), ofrecer activarlo en vivo con `customization://<dir>` y recordar apagarlo al terminar.
+## Verified Lessons Log
+- **[plugin-on-demand-catalog]:** When a task requires a disabled plugin (Vercel, Supabase, Canva, Context7, Workspace, or others), offer to enable it live via `customization://<dir>` and remind the user to disable it afterward.
 
-## Patrones Ganadores
-- **[allowlist-first-hook]:** En Windows/PowerShell 5.1 nunca confiar en denylists regex sobre comandos; permitir solo comandos de lectura/verificación conocidos y exigir `force_ask` al resto, respaldado por canario real en `check_all.py`.
+## Winning Patterns
+- **[allowlist-first-hook]:** On Windows/PowerShell 5.1 never rely on regex denylists for shell commands; allow only known read-only/verification commands and require `force_ask` for everything else, backed by a real external-CWD canary in `check_all.py`.

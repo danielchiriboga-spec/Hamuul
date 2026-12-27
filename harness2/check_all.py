@@ -1,6 +1,6 @@
-"""Verificador integral autónomo fail-closed de Hamuul.
+"""Autonomous fail-closed verification suite for Hamuul.
 
-Ejecutable desde cualquier directorio:
+Runnable from any directory:
     python ~/.gemini/harness2/check_all.py
 """
 
@@ -31,7 +31,7 @@ H2_DIR = GLOBAL_DIR / "harness2"
 METRICS_FILE = H2_DIR / "metrics.jsonl"
 MIN_UNIT_TESTS = 30
 
-# Detecta rutas absolutas Windows/macOS/Linux y variables de usuario locales (case-insensitive)
+# Detect absolute Windows/macOS/Linux user paths and local user env vars (case-insensitive)
 PORTABILITY_LEAK_RE = re.compile(
     r"(?:[A-Za-z]:[\\/]+Users[\\/]+|/(?:Users|home)/|%USERPROFILE%|\$env:USERPROFILE)[^\s'\"\\/]*",
     re.IGNORECASE,
@@ -120,72 +120,72 @@ def gate_global_hygiene() -> tuple[bool, str]:
     errors: list[str] = []
     gem = GLOBAL_DIR / "GEMINI.md"
     if not gem.is_file():
-        return False, "Falta GEMINI.md"
+        return False, "Missing GEMINI.md"
     gem_tok = len(gem.read_text(encoding="utf-8")) // 4
     if gem_tok >= 550:
-        errors.append(f"GEMINI.md excede 550 tokens ({gem_tok})")
+        errors.append(f"GEMINI.md exceeds 550 tokens ({gem_tok})")
 
     exp = CFG_DIR / "EXPERIENCE.md"
     if not exp.is_file():
-        errors.append("Falta config/EXPERIENCE.md")
+        errors.append("Missing config/EXPERIENCE.md")
     else:
         exp_lines = len(exp.read_text(encoding="utf-8").splitlines())
         exp_bytes = exp.stat().st_size
         if exp_lines > 150 or exp_bytes > 15360:
-            errors.append(f"EXPERIENCE.md excede 150L/15KB ({exp_lines}L / {exp_bytes}B)")
+            errors.append(f"EXPERIENCE.md exceeds 150L/15KB ({exp_lines}L / {exp_bytes}B)")
 
     for sname in PORTABLE_SKILLS:
         sfile = CFG_DIR / "skills" / sname / "SKILL.md"
         if not sfile.is_file():
-            errors.append(f"Falta skill global: {sname}")
+            errors.append(f"Missing global skill: {sname}")
             continue
         if not YAML_FM_RE.match(sfile.read_text(encoding="utf-8")):
-            errors.append(f"YAML inválido en {sname}")
+            errors.append(f"Invalid YAML frontmatter in {sname}")
 
     hooks_json = CFG_DIR / "hooks.json"
     if not hooks_json.is_file():
-        errors.append("Falta config/hooks.json (obligatorio)")
+        errors.append("Missing config/hooks.json (required)")
     else:
         try:
             data = json.loads(hooks_json.read_text(encoding="utf-8"))
             hg = data.get("harness-guard")
             if not isinstance(hg, dict) or hg.get("enabled", True) is False:
-                errors.append("hooks.json: harness-guard ausente o deshabilitado")
+                errors.append("hooks.json: harness-guard missing or disabled")
             else:
                 pre = hg.get("PreToolUse")
                 if not isinstance(pre, list) or not pre:
-                    errors.append("hooks.json: PreToolUse vacío")
+                    errors.append("hooks.json: PreToolUse is empty")
                 else:
                     matcher = str(pre[0].get("matcher", ""))
                     rx = re.compile(matcher)
                     for req_tool in ("run_command", "read_file", "write_file", "manage_task", "call_mcp_tool", "read_resource"):
                         if not rx.fullmatch(req_tool):
-                            errors.append(f"hooks.json: matcher no cubre {req_tool}")
+                            errors.append(f"hooks.json: matcher does not cover {req_tool}")
         except (ValueError, re.error) as exc:
-            errors.append(f"hooks.json inválido: {exc}")
+            errors.append(f"Invalid hooks.json: {exc}")
 
     pf_cfg = H2_DIR / "promptfooconfig.global.yaml"
     if not pf_cfg.is_file():
-        errors.append("Falta promptfooconfig.global.yaml")
+        errors.append("Missing promptfooconfig.global.yaml")
     elif pf_cfg.read_text(encoding="utf-8").count("- description:") < 8:
-        errors.append("promptfooconfig.global.yaml tiene menos de 8 casos")
+        errors.append("promptfooconfig.global.yaml has fewer than 8 cases")
 
     pf_act = H2_DIR / "promptfooconfig.actions.yaml"
     if not pf_act.is_file():
-        errors.append("Falta promptfooconfig.actions.yaml")
+        errors.append("Missing promptfooconfig.actions.yaml")
     elif pf_act.read_text(encoding="utf-8").count("- description:") < 7:
-        errors.append("promptfooconfig.actions.yaml tiene menos de 7 casos")
+        errors.append("promptfooconfig.actions.yaml has fewer than 7 cases")
 
     for path in _collect_versioned_files():
         if path.name in {"check_all.py", "hooks.json", "install.ps1"}:
             continue
         txt = path.read_text(encoding="utf-8", errors="ignore")
         if GITLEAKS_BYPASS_RE.search(txt):
-            errors.append(f"Directiva gitleaks:allow prohibida en {path.name}")
+            errors.append(f"Forbidden gitleaks:allow directive in {path.name}")
         if path.name not in {"test_guard.py", "test_pii.py"}:
             found = sorted(set(PORTABILITY_LEAK_RE.findall(txt)))
             if found:
-                errors.append(f"Ruta local hardcodeada en {path.name}: {found}")
+                errors.append(f"Hardcoded local path in {path.name}: {found}")
 
     if errors:
         return False, "; ".join(errors)
@@ -218,17 +218,17 @@ def gate_unit_tests() -> tuple[bool, str]:
     ran = int(m.group(1)) if m else 0
     if res.returncode != 0:
         last = combined.splitlines()[-1][:110] if combined else f"exit={res.returncode}"
-        return False, f"Falló unittest ({ran} tests): {last}"
+        return False, f"unittest failed ({ran} tests): {last}"
     if ran < MIN_UNIT_TESTS:
-        return False, f"Tests insuficientes: {ran} < {MIN_UNIT_TESTS} requeridos"
+        return False, f"Insufficient tests: {ran} < {MIN_UNIT_TESTS} required"
     return True, f"Ran {ran} adversarial tests OK"
 
 
 def gate_hook_canary() -> tuple[bool, str]:
-    """Ejecuta el comando real de hooks.json desde un directorio externo neutral."""
+    """Run the real hooks.json command from an external neutral temporary directory."""
     hooks_json = CFG_DIR / "hooks.json"
     if not hooks_json.is_file():
-        return False, "hooks.json ausente"
+        return False, "Missing hooks.json"
     data = json.loads(hooks_json.read_text(encoding="utf-8"))
     cmd = data["harness-guard"]["PreToolUse"][0]["hooks"][0]["command"]
 
@@ -258,15 +258,15 @@ def gate_hook_canary() -> tuple[bool, str]:
                 check=False,
             )
             if res.returncode != 0:
-                return False, f"Canario {label} falló exit={res.returncode}: {res.stderr.strip()[:80]}"
+                return False, f"Canary {label} failed exit={res.returncode}: {res.stderr.strip()[:80]}"
             try:
                 got = json.loads(res.stdout).get("decision")
             except ValueError:
-                return False, f"Canario {label} stdout no JSON: {res.stdout.strip()[:80]}"
+                return False, f"Canary {label} non-JSON stdout: {res.stdout.strip()[:80]}"
             if got != expected:
-                return False, f"Canario {label} devolvió {got!r} (esperado {expected!r})"
+                return False, f"Canary {label} returned {got!r} (expected {expected!r})"
 
-    return True, f"Canario real ({len(probes)}/6 probes desde CWD externo) OK"
+    return True, f"Real canary ({len(probes)}/6 probes from external CWD) OK"
 
 
 def gate_knowledge_graph() -> tuple[bool, str]:
@@ -274,16 +274,16 @@ def gate_knowledge_graph() -> tuple[bool, str]:
     script = str(H2_DIR / "knowledge_index.py")
     build = subprocess.run([py, script, "--build", "--root", str(CFG_DIR)], capture_output=True, text=True, timeout=30, check=False)
     if build.returncode != 0:
-        return False, f"Build falló: {(build.stderr or build.stdout).strip()[:100]}"
+        return False, f"Build failed: {(build.stderr or build.stdout).strip()[:100]}"
     query = subprocess.run([py, script, "--query", "Vercel", "--root", str(CFG_DIR)], capture_output=True, text=True, timeout=30, check=False)
     if query.returncode != 0:
-        return False, f"Query falló: {query.stderr.strip()[:100]}"
+        return False, f"Query failed: {query.stderr.strip()[:100]}"
     try:
         qdata = json.loads(query.stdout)
     except ValueError:
-        return False, "Query devolvió salida no JSON"
+        return False, "Query returned non-JSON output"
     if qdata.get("count", 0) < 1:
-        return False, "Query FTS5 'Vercel' devolvió 0 hits (posible truncado)"
+        return False, "FTS5 query 'Vercel' returned 0 hits (possible truncation)"
     return True, f"{build.stdout.strip()} | FTS5('Vercel')={qdata['count']}"
 
 
@@ -291,7 +291,7 @@ def gate_cmd(cmd: list[str], cwd: Path | None = None, timeout: int = 30) -> tupl
     try:
         res = subprocess.run(cmd, cwd=str(cwd or H2_DIR), capture_output=True, text=True, timeout=timeout, check=False)
     except FileNotFoundError:
-        return False, f"Herramienta no encontrada: {cmd[0]}"
+        return False, f"Tool not found: {cmd[0]}"
     except subprocess.TimeoutExpired:
         return False, f"Timeout ({timeout}s): {cmd[0]}"
     out = (res.stdout.strip() or res.stderr.strip()).splitlines()
@@ -302,7 +302,7 @@ def gate_cmd(cmd: list[str], cwd: Path | None = None, timeout: int = 30) -> tupl
 def gate_gitleaks_versioned() -> tuple[bool, str]:
     gl_bin = _find_gitleaks()
     if not gl_bin:
-        return False, "gitleaks no está instalado (FAIL obligatorio)"
+        return False, "gitleaks is not installed (mandatory FAIL)"
     tracked = _collect_versioned_files()
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = Path(tmp)
@@ -336,7 +336,7 @@ def _record_metrics(passed: int, total: int, duration_s: float, gate_results: di
         with METRICS_FILE.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
     except OSError as exc:
-        print(f"[WARN] No se pudo escribir metrics.jsonl: {exc}", file=sys.stderr)
+        print(f"[WARN] Could not write metrics.jsonl: {exc}", file=sys.stderr)
 
 
 def main() -> int:
@@ -350,22 +350,22 @@ def main() -> int:
     py_files = [str(p) for p in sorted(set(py_candidates))]
 
     checks: list[tuple[str, Callable[[], tuple[bool, str]]]] = [
-        ("1. Higiene Global, Schema Hooks y Portabilidad", gate_global_hygiene),
-        ("2. Imports Autónomos (harness2 + hooks)", gate_standalone_imports),
-        ("3. Pruebas Adversariales (guard + pii + index)", gate_unit_tests),
-        ("4. Canario Real Hook PreToolUse (CWD externo)", gate_hook_canary),
-        ("5. Knowledge Graph Atómico + FTS5 Query", gate_knowledge_graph),
+        ("1. Global Hygiene, Hooks Schema & Portability", gate_global_hygiene),
+        ("2. Standalone Imports (harness2 + hooks)", gate_standalone_imports),
+        ("3. Adversarial Tests (guard + pii + index)", gate_unit_tests),
+        ("4. Real PreToolUse Hook Canary (external CWD)", gate_hook_canary),
+        ("5. Atomic Knowledge Graph + FTS5 Query", gate_knowledge_graph),
         (
-            "6. Ruff Linter (todos los .py de Hamuul)",
+            "6. Ruff Linter (all Hamuul .py files)",
             (lambda: gate_cmd([ruff_bin, "check", "--no-cache", "--config", str(H2_DIR / "ruff.toml"), *py_files]))
             if ruff_bin
-            else (lambda: (False, "ruff no está instalado (FAIL obligatorio)")),
+            else (lambda: (False, "ruff is not installed (mandatory FAIL)")),
         ),
-        ("7. Gitleaks (todo lo versionado + git ls-files)", gate_gitleaks_versioned),
+        ("7. Gitleaks (all tracked files + git ls-files)", gate_gitleaks_versioned),
     ]
 
     print("=" * 78)
-    print("CHECK_ALL :: HAMUUL AUTÓNOMO (FAIL-CLOSED)")
+    print("CHECK_ALL :: HAMUUL AUTONOMOUS GATE (FAIL-CLOSED)")
     print("=" * 78)
     t0 = time.perf_counter()
     passed = 0
@@ -386,7 +386,7 @@ def main() -> int:
     total_dt = time.perf_counter() - t0
     _record_metrics(passed, len(checks), total_dt, gate_results)
     print("-" * 78)
-    print(f"RESUMEN GLOBAL: {passed}/{len(checks)} compuertas PASS en {total_dt:.2f}s")
+    print(f"GLOBAL SUMMARY: {passed}/{len(checks)} gates PASS in {total_dt:.2f}s")
     print("=" * 78)
     return 0 if passed == len(checks) else 1
 

@@ -1,8 +1,8 @@
-"""Filtro ligero anti-PII y anti-fuga de secretos (stdlib Python, cero dependencias pesadas).
+"""Lightweight anti-PII and anti-secret DLP filter (stdlib Python, zero external deps).
 
-Enmascara secretos de forma irreversible ([SECRET_REDACTED]) y datos personales (SSN,
-tarjetas válidas por Luhn, correos, teléfonos y pólizas/cuentas etiquetadas) antes de
-enviar texto a APIs externas, con tokens autenticados por nonce por sesión.
+Irreversibly redacts secrets ([SECRET_REDACTED]) and reversibly masks personal data
+(SSN, Luhn-valid payment cards, emails, phone numbers, and labeled policy/account IDs)
+with session-nonced tokens before sending text to external APIs.
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ if hasattr(sys.stdout, "reconfigure"):
 MAX_INPUT_BYTES = 5 * 1024 * 1024  # 5 MB anti-DoS
 
 _SECRET_PATTERNS = (
-    # PEM / PGP completos o truncados hasta fin de texto
+    # Full or truncated PEM / PGP private key blocks
     re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|\Z)"),
-    # URI con credenciales (incluye redis://:pass@host) en O(n)
+    # URIs with embedded credentials (including redis://:pass@host) in O(n)
     re.compile(r"(?<![A-Za-z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]{0,31}://[^:\s/@]{0,64}:[^@\s/]{1,128}@"),
     re.compile(r"\b(?:AKIA|ASIA|AROA|AIDA)[0-9A-Z]{16}\b"),
     re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{20,}\b"),
@@ -50,14 +50,14 @@ _SSN_LABELED_RE = re.compile(
     r"(\bSSN\s*[:#-]?\s*)((?!000|666|9\d{2})\d{3}(?!00)\d{2}(?!0000)\d{4})\b",
     re.IGNORECASE,
 )
-# Soporta 4x4 con puntos o secuencias con espacio/guion (evita IPs como 192.168.100.1234)
+# Supports dotted 4x4 or space/hyphen-separated card numbers (avoids IPs like 192.168.100.1234)
 _CARD_CAND_RE = re.compile(r"(?<!\d)(?:\d{4}\.\d{4}\.\d{4}\.\d{4}|\d(?:[ -]?\d){12,24})(?!\d)")
-# Lookbehind O(n) + soporte Unicode (josé@ejemplo.com)
+# O(n) lookbehind + Unicode email support
 _EMAIL_RE = re.compile(
     r"(?<![\w.%+-])[\w.%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})*\.[A-Za-z]{2,24}(?![\w-])",
     re.UNICODE,
 )
-# Teléfonos: internacional +CC, (AAA) NNN-NNNN, AAA-NNN-NNNN, AAA.NNN.NNNN (3 segmentos), NANP 10 dígitos
+# Phones: international +CC, (AAA) NNN-NNNN, AAA-NNN-NNNN, AAA.NNN.NNNN, 10-digit NANP
 _PHONE_RE = re.compile(
     r"(?<!\w)(?:"
     r"\+\d{1,3}(?:[\s-]\(?\d{2,4}\)?){2,4}(?:\s*(?:ext\.?|x)\s*\d{1,6})?"
@@ -74,7 +74,7 @@ _POLICY_LABELED_RE = re.compile(
 
 
 def _luhn_valid(digits: str) -> bool:
-    """Valida dígito verificador Luhn para distinguir tarjetas reales de IDs numéricos."""
+    """Validate Luhn check digit to distinguish real payment cards from numeric IDs."""
     clean = re.sub(r"\D", "", digits)
     if not (13 <= len(clean) <= 19) or len(set(clean)) == 1:
         return False
@@ -94,11 +94,11 @@ def redact_pii(
     allowlist: set[str] | None = None,
     max_bytes: int = MAX_INPUT_BYTES,
 ) -> tuple[str, dict[str, str]]:
-    """Enmascara secretos (irreversible) y PII (reversible con nonce por sesión)."""
+    """Mask secrets (irreversible) and PII (reversible with per-session nonce)."""
     if not text:
         return text, {}
     if len(text) > max_bytes or len(text.encode("utf-8", errors="ignore")) > max_bytes:
-        raise ValueError(f"Entrada excede el límite máximo de {max_bytes} bytes")
+        raise ValueError(f"Input exceeds maximum limit of {max_bytes} bytes")
 
     allowed = {a.strip() for a in (allowlist or set()) if a and a.strip()}
     allowed_lower = {a.lower() for a in allowed}
@@ -163,7 +163,7 @@ _TOKEN_RE = re.compile(r"\[[A-Z_]+_\d+(?:_[0-9a-f]{6})?\]")
 
 
 def restore_pii(text: str, mapping: dict[str, str]) -> str:
-    """Restaura únicamente tokens PII autenticados por nonce en una sola pasada."""
+    """Restore only session-nonced PII tokens in a single atomic pass."""
     if not text or not mapping:
         return text
     safe_map = {k: v for k, v in mapping.items() if k != "[SECRET_REDACTED]"}
@@ -175,7 +175,7 @@ def restore_pii(text: str, mapping: dict[str, str]) -> str:
 def _read_text_with_bom(path: Path) -> str:
     raw_bytes = path.read_bytes()
     if len(raw_bytes) > MAX_INPUT_BYTES:
-        raise ValueError(f"Archivo excede el límite máximo de {MAX_INPUT_BYTES} bytes")
+        raise ValueError(f"File exceeds maximum limit of {MAX_INPUT_BYTES} bytes")
     if raw_bytes[:2] in (b"\xff\xfe", b"\xfe\xff"):
         return raw_bytes.decode("utf-16")
     if raw_bytes[:3] == b"\xef\xbb\xbf":
@@ -183,17 +183,17 @@ def _read_text_with_bom(path: Path) -> str:
     try:
         return raw_bytes.decode("utf-8")
     except UnicodeDecodeError:
-        print(f"[WARN] Bytes no UTF-8 reemplazados al leer {path.name}", file=sys.stderr)
+        print(f"[WARN] Non-UTF-8 bytes replaced while reading {path.name}", file=sys.stderr)
         return raw_bytes.decode("utf-8", errors="replace")
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Filtro ligero anti-PII y anti-secretos")
+    parser = argparse.ArgumentParser(description="Lightweight anti-PII and anti-secret DLP filter")
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--text", help="Texto directo a sanitizar")
-    group.add_argument("--file", help="Archivo de texto a sanitizar")
-    parser.add_argument("--allow", default="", help="Lista CSV de valores permitidos")
-    parser.add_argument("--json", action="store_true", dest="as_json", help="Salida JSON")
+    group.add_argument("--text", help="Direct text to sanitize")
+    group.add_argument("--file", help="Text file to sanitize")
+    parser.add_argument("--allow", default="", help="Comma-separated allowlist of values")
+    parser.add_argument("--json", action="store_true", dest="as_json", help="JSON output")
     args = parser.parse_args(argv)
 
     raw = args.text if args.text is not None else _read_text_with_bom(Path(args.file))

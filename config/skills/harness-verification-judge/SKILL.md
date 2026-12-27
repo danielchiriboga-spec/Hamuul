@@ -1,38 +1,38 @@
 ---
 name: harness-verification-judge
 description: >-
-  Compuerta de calidad pre-entrega para Hamuul basada en Reflexión rápida,
-  Cadena de Verificación (CoVe) con evidencia directa (Skip-Level) y checklist
-  binario verificable (PASS/FAIL) antes de fusionar ramas o entregar al usuario.
+  Pre-delivery quality gate for Hamuul based on 2-stage review (Spec Compliance
+  and Quality/Red-Green), Chain of Verification (CoVe) with direct Skip-Level
+  evidence, and a verifiable binary PASS/FAIL checklist before merging or shipping.
 ---
 
-# Hamuul Verification Gate (Reflection + CoVe + Checklist Binario)
+# Hamuul Verification Gate (Reflection + CoVe + Binary Checklist)
 
-Compuerta de salida obligatoria antes de fusionar workspaces `share` del Enjambre o entregar código, arquitectura o activos críticos. Sustituye auto-calificaciones subjetivas por verificaciones binarias reproducibles.
-
----
-
-## 1. Revisión en 2 Etapas (`Spec Compliance` → `Calidad + Red-Green + Skip-Level`)
-Antes de pasar a la compuerta binaria, ejecuta en orden estricto estas dos etapas secuenciales:
-1. **Etapa 1 — Cumplimiento de Especificación (*Spec Compliance*):** Comprobar que el diff cumple el 100% de los criterios de aceptación solicitados (o de `design_draft.md`) sin cambios fuera de alcance y respetando `EXPERIENCE.md` y el overlay local.
-2. **Etapa 2 — Calidad, Seguridad y *Red-Green*:** En fixes o nueva lógica, exigir evidencia de prueba que reproduzca el fallo antes del cambio (*red*) y pase tras aplicarlo (*green*), verificando evidencia directa (*Skip-Level*) en disco/terminal (rutas, versiones, diffs `share` y salidas reales).
-3. **Frontera del entregable y `KEEP_BASE`:** El harness mejora *cómo* trabaja el agente, nunca altera la forma/campos/estructura exacta que pidió el usuario; al comparar variantes de una skill/prompt (*Propose–Probe–Compose*), mantener la base (`KEEP_BASE`) es válido si la variante no demuestra ventaja real.
-4. **Regla estricta:** Cualquier dato no verificado debe declararse explícitamente; una ruta o resultado falso fuerza `FAIL`.
+Mandatory exit gate before merging `share` Swarm workspaces or delivering code, architecture, or critical assets. Replaces subjective self-scoring with reproducible binary checks.
 
 ---
 
-## 2. Compuerta Binaria Verificable (`PASS / FAIL`)
-Un entregable técnico aprueba (`PASS`) **únicamente si los 4 checks son `PASS`** (si alguno no aplica, documentar por qué):
+## 1. Two-Stage Review (`Spec Compliance` -> `Quality + Red-Green + Skip-Level`)
+Before running the binary gate, execute these two sequential stages in strict order:
+1. **Stage 1 — Spec Compliance:** Verify the diff fulfills 100% of requested acceptance criteria (or `design_draft.md`) with no out-of-scope edits while respecting `EXPERIENCE.md` and any local overlay.
+2. **Stage 2 — Quality, Security & Red-Green:** For fixes or new logic, require test evidence reproducing the failure before the change (*red*) and passing afterward (*green*), verifying direct (*Skip-Level*) evidence on disk/terminal (paths, versions, `share` diffs, real outputs).
+3. **Deliverable Shape Boundary & `KEEP_BASE`:** The harness improves *how* the agent works and never alters the exact format/fields/structure requested by the user; when comparing skill/prompt variants (*Propose-Probe-Compose*), keeping the base (`KEEP_BASE`) is valid when the variant shows no proven gain.
+4. **Strict rule:** Any unverified claim must be declared openly; a fabricated path or result forces `FAIL`.
 
-| Check | Criterio Objetivo (`PASS`) | Veto (`FAIL`) |
+---
+
+## 2. Verifiable Binary Gate (`PASS / FAIL`)
+A technical deliverable passes (`PASS`) **only if all 4 checks are `PASS`** (if one does not apply, document why):
+
+| Check | Objective `PASS` Criterion | Veto (`FAIL`) |
 | :--- | :--- | :--- |
-| **1. Pruebas y ejecución** | Suite de pruebas / `check_all.py` ejecutados tras la última edición con exit `0`. | Pruebas fallidas, obsoletas o no ejecutadas. |
-| **2. Seguridad y linters** | `0` secretos (`gitleaks`), `0` errores de linter (`ruff`), HITL y `guard.py` respetados. | Secreto expuesto, alerta bloqueante o acción HITL Rojo sin permiso. |
-| **3. Exactitud factual (CoVe)** | Todas las rutas, comandos y cifras reportadas existen y coinciden con la salida real. | Cualquier archivo inexistente, cifra inventada o afirmación sin respaldo. |
-| **4. Alcance y limpieza (Diff)** | Diff revisado, sin regresiones ni residuos temporales fuera de alcance. | Cambios no solicitados, archivos temporales olvidados o ruptura colateral. |
+| **1. Tests & Execution** | Test suite / `check_all.py` run after the final edit with exit `0`. | Failed, stale, or unexecuted tests. |
+| **2. Security & Linters** | `0` secrets (`gitleaks`), `0` lint errors (`ruff`), HITL and `guard.py` respected. | Exposed secret, blocking alert, or unapproved Red HITL action. |
+| **3. Factual Accuracy (CoVe)** | All reported paths, commands, and metrics exist and match real output. | Any missing file, invented figure, or unsupported claim. |
+| **4. Scope & Clean Diff** | Diff reviewed with no regressions or leftover temporary files. | Unrequested edits, stray temp files, or collateral breakage. |
 
-> **Nota sobre rúbricas externas:** Los puntajes numéricos (`0–100`) solo se usan cuando un overlay de proyecto define una rúbrica externa explícita, nunca como auto-puntuación técnica del propio modelo.
+> **External rubrics:** Numeric scores (`0-100`) are used only when a project overlay defines an explicit external rubric—never as technical self-scoring by the model.
 
-### Cierre
-- **`FAIL`:** devolver feedback puntual al ejecutor; proponer diff en `EXPERIENCE.md` si es fallo recurrente.
-- **`PASS`:** autorizar merge/entrega; si surge un patrón ganador reutilizable, proponer diff para la sección `## Patrones Ganadores` de `EXPERIENCE.md` (siempre con aprobación humana).
+### Closing
+- **`FAIL`:** return targeted feedback to the executor; propose a diff to `EXPERIENCE.md` if recurring.
+- **`PASS`:** authorize merge/delivery; if a reusable winning pattern emerged, propose a diff to `## Winning Patterns` in `EXPERIENCE.md` (always with human approval).

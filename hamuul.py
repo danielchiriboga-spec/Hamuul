@@ -1,6 +1,6 @@
-"""Hamuul — Orquestador CLI unificado del ecosistema de agentes.
+"""Hamuul — Unified CLI orchestrator for the AI agent ecosystem.
 
-Uso:
+Usage:
     python hamuul.py [status|ursoc|ashamane|ghanir|elune|anzu|malorne|tortolla|ysera] [args...]
 """
 
@@ -19,15 +19,15 @@ H2_DIR = ROOT / "harness2"
 CFG_DIR = ROOT / "config"
 
 SPIRITS: list[tuple[str, str, str]] = [
-    ("hamuul", "Archidruida (Núcleo)", "Orquestador central, GEMINI.md y enrutador de modos"),
-    ("ursoc", "Forma de Oso (Guardián)", "Seguridad PreToolUse (guard.py), DLP (pii_guard.py) y .secrets"),
-    ("ashamane", "Forma Felina (Feral)", "Ejecución directa rápida, linting Ruff y poda mínima"),
-    ("ghanir", "Árbol Madre (Restauración)", "Salud integral 7/7 (check_all.py), rotación y autocuración"),
-    ("elune", "Lechúcico Lunar (Equilibrio)", "EGM (Elefante/Goldfish), razonamiento avanzado y plugins"),
-    ("anzu", "Forma de Vuelo Presto", "Empaquetado portable, verificación de distribución e instalador"),
-    ("malorne", "Ciervo Blanco (Terrestre)", "Memoria viva EXPERIENCE.md e índice atómico SQLite FTS5"),
-    ("tortolla", "Antiguo Tortuga", "Snapshots Git, respaldo de estado y lease temporal (<=15 min)"),
-    ("ysera", "Sueño Esmeralda", "Pruebas adversariales (47 tests), Canario y validación Promptfoo"),
+    ("hamuul", "Archdruid (Core)", "Central orchestrator, GEMINI.md, and mode router"),
+    ("ursoc", "Bear Form (Guardian)", "PreToolUse security (guard.py), DLP (pii_guard.py), and .secrets"),
+    ("ashamane", "Cat Form (Feral)", "Fast direct execution, Ruff linting, and minimal pruning"),
+    ("ghanir", "Mother Tree (Restoration)", "7/7 health gate (check_all.py), log rotation, and self-healing"),
+    ("elune", "Moonkin (Balance)", "EGM (Elephant/Goldfish), advanced reasoning, and plugins"),
+    ("anzu", "Swift Flight Form", "Portable packaging, distribution check, and installer"),
+    ("malorne", "White Stag (Travel)", "Living memory EXPERIENCE.md and atomic SQLite FTS5 index"),
+    ("tortolla", "Ancient Turtle", "Git snapshots, state backup, and temporary lease (<=15 min)"),
+    ("ysera", "Emerald Dream", "Adversarial tests (48 tests), Canary, and Promptfoo validation"),
 ]
 
 
@@ -37,7 +37,7 @@ def _run(cmd: list[str], env_extra: dict[str, str] | None = None) -> int:
 
 
 def cmd_status() -> int:
-    print("HAMUUL :: Ecosistema de Control y Seguridad para Agentes IA")
+    print("HAMUUL :: AI Agent Control, Security & Memory Ecosystem")
     print("=" * 72)
     for name, form, role in SPIRITS:
         print(f"  {name:<10} | {form:<30} | {role}")
@@ -54,7 +54,7 @@ def cmd_ursoc(rest: list[str]) -> int:
 def cmd_ashamane() -> int:
     ruff = shutil.which("ruff")
     if not ruff:
-        print("[ERROR] ruff no está instalado en PATH.", file=sys.stderr)
+        print("[ERROR] ruff is not installed in PATH.", file=sys.stderr)
         return 1
     return _run([ruff, "check", "--no-cache", "--config", str(H2_DIR / "ruff.toml"), str(ROOT)])
 
@@ -65,7 +65,7 @@ def cmd_ghanir() -> int:
 
 def cmd_elune() -> int:
     skills = sorted(p.parent.name for p in (CFG_DIR / "skills").glob("*/SKILL.md"))
-    print(f"ELUNE :: Skills de gobernanza y razonamiento activas ({len(skills)}):")
+    print(f"ELUNE :: Active governance & reasoning skills ({len(skills)}):")
     for s in skills:
         print(f"  - {s}")
     return 0
@@ -89,36 +89,36 @@ def cmd_tortolla(rest: list[str]) -> int:
         try:
             mins = int(rest[1]) if len(rest) > 1 else 10
         except ValueError:
-            print("[ERROR] La duración del lease debe ser un entero entre 1 y 15 minutos.", file=sys.stderr)
+            print("[ERROR] Lease duration must be an integer between 1 and 15 minutes.", file=sys.stderr)
             return 1
         if not (1 <= mins <= 15):
-            print("[ERROR] El lease temporal debe estar entre 1 y 15 minutos.", file=sys.stderr)
+            print("[ERROR] Temporary lease must be between 1 and 15 minutes.", file=sys.stderr)
             return 1
         lease = ROOT / ".governance_lease"
         if lease.is_symlink() or (lease.exists() and os.stat(lease).st_nlink > 1):
-            print("[ERROR] .governance_lease es un symlink o hardlink; escritura bloqueada.", file=sys.stderr)
+            print("[ERROR] .governance_lease is a symlink or hardlink; write blocked.", file=sys.stderr)
             return 1
         lease.write_text(str(int(time.time()) + mins * 60), encoding="utf-8")
-        print(f"TORTOLLA :: .governance_lease activo por {mins} min.")
+        print(f"TORTOLLA :: .governance_lease active for {mins} min.")
         return 0
     return _run(["git", "status", "--short"])
 
 
 def cmd_anzu() -> int:
-    print("ANZU :: Verificación de portabilidad e integridad para distribución")
+    print("ANZU :: Portability and distribution integrity check")
     return _run([sys.executable, str(H2_DIR / "check_all.py")])
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="hamuul", description="Orquestador CLI de Hamuul")
+    parser = argparse.ArgumentParser(prog="hamuul", description="Hamuul CLI orchestrator")
     parser.add_argument(
         "spirit",
         nargs="?",
         default="status",
         choices=["status", "ursoc", "ashamane", "ghanir", "elune", "anzu", "malorne", "tortolla", "ysera"],
-        help="Espíritu / subsistema a invocar",
+        help="Spirit / subsystem to invoke",
     )
-    parser.add_argument("rest", nargs=argparse.REMAINDER, help="Argumentos adicionales para el subsistema")
+    parser.add_argument("rest", nargs=argparse.REMAINDER, help="Additional arguments for the subsystem")
     ns = parser.parse_args(argv)
 
     dispatch = {

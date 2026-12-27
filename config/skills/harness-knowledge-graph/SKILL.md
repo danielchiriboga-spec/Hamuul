@@ -1,37 +1,37 @@
 ---
 name: harness-knowledge-graph
 description: >-
-  Índice RAG local FTS5 (BM25) para Hamuul. Indexa EXPERIENCE.md,
-  EXPERIENCE_ARCHIVE.md y skills en knowledge_graph.json y knowledge_index.sqlite
-  mediante knowledge_index.py con digest SHA-256 de contenido y publicación atómica.
+  Local SQLite FTS5 (BM25) RAG index for Hamuul. Indexes EXPERIENCE.md,
+  EXPERIENCE_ARCHIVE.md, and skills into knowledge_graph.json and
+  knowledge_index.sqlite via knowledge_index.py with SHA-256 content digest and
+  atomic publishing.
 ---
 
-# Hamuul Knowledge Graph (Índice FTS5 Local)
+# Hamuul Knowledge Graph (Local FTS5 Index)
 
-Esta habilidad permite consultar de forma rápida y estructurada la memoria viva (`EXPERIENCE.md`, `EXPERIENCE_ARCHIVE.md`) y el catálogo de skills sin cargar archivos completos al contexto cuando la base crezca.
-
----
-
-## 1. Cuándo Activarla
-- En **Pre-Flight** cuando `EXPERIENCE.md` y el historial sean extensos y necesites recuperar lecciones o skills sobre un tema puntual.
-- Al construir `briefs` acotados (~1,500 tokens) para workers del Enjambre (`harness-swarm-orchestrator`).
-- Tras aprobar nuevas entradas en `EXPERIENCE.md` o añadir skills, para refrescar el índice.
+Enables fast, structured lookup over living memory (`EXPERIENCE.md`, `EXPERIENCE_ARCHIVE.md`) and skills without loading full files into context as the knowledge base grows.
 
 ---
 
-## 2. Uso del Indexador Local (`knowledge_index.py`)
+## 1. When to Activate
+- During **Pre-Flight** when `EXPERIENCE.md` and history are large and you need lessons or skills on a specific topic.
+- When building scoped briefs (`<= 1,500` tokens) for Swarm workers (`harness-swarm-orchestrator`).
+- After approving new `EXPERIENCE.md` entries or adding skills, to refresh the index.
 
-El script vive en `~/.gemini/harness2/knowledge_index.py` (100% Python estándar con SQLite FTS5, sin red ni dependencias externas):
+---
+
+## 2. Using the Local Indexer (`knowledge_index.py`)
+Lives at `~/.gemini/harness2/knowledge_index.py` (100% stdlib Python + SQLite FTS5, offline, zero external dependencies):
 
 ```powershell
-# Reconstruir índice atómicamente (genera knowledge_index.sqlite y knowledge_graph.json)
-python ~/.gemini/harness2/knowledge_index.py --build --root "<ruta_proyecto>"
+# Rebuild index atomically (generates knowledge_index.sqlite and knowledge_graph.json)
+python ~/.gemini/harness2/knowledge_index.py --build --root "<project_root>"
 
-# Consultar nodos relevantes (reconstruye automáticamente si cambió el SHA-256 del contenido)
-python ~/.gemini/harness2/knowledge_index.py --query "Vercel" --root "<ruta_proyecto>" --limit 10
+# Query relevant nodes (auto-rebuilds if SHA-256 content digest changed)
+python ~/.gemini/harness2/knowledge_index.py --query "Vercel" --root "<project_root>" --limit 10
 ```
 
-### Estructura del Índice (`knowledge_graph.json` + `knowledge_index.sqlite`)
-- **Nodos (`nodes`):** `rule`, `lesson`, `win` (sección `## Patrones Ganadores`), `archived_lesson` y `skill`.
-- **Integridad:** Digest SHA-256 sobre los bytes reales de cada fuente, indexación FTS5 del texto completo (sin truncado a 240 chars) y publicación atómica con lock exclusivo.
-- **Salida de `--query`:** JSON `{ "query", "count", "results": [...] }` ordenado por BM25.
+### Index Structure (`knowledge_graph.json` + `knowledge_index.sqlite`)
+- **Nodes (`nodes`):** `rule`, `lesson`, `win` (`## Winning Patterns`), `archived_lesson`, and `skill`.
+- **Integrity:** SHA-256 digest over raw source bytes, full-text FTS5 indexing (no 240-char truncation), and atomic publishing under an exclusive file lock.
+- **`--query` output:** JSON `{ "query", "count", "results": [...] }` ranked by BM25.

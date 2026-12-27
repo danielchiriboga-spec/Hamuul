@@ -18,61 +18,60 @@ jobs:
         mode: [baseline, hamuul]
 
     steps:
-      - name: Checkout repo limpio
+      - name: Checkout clean repository
         uses: actions/checkout@v4
 
-      - name: Configurar Python 3.12
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Instalar dependencias de test
+      - name: Install test dependencies
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
           pip install pytest
           if (Test-Path "requirements.txt") { pip install -r requirements.txt }
 
-      - name: Ejecutar batería de evaluación (${{ matrix.mode }})
+      - name: Run evaluation suite (${{ matrix.mode }})
         shell: pwsh
+        env:
+          HARNESS_GLOBAL_DIR: ${{ github.workspace }}
         run: |
           $start = Get-Date
           $summary = @()
-          $summary += "### Resultado: ${{ matrix.mode }}"
-          $summary += "| Prueba | Estado | Tiempo (s) | Notas |"
+          $summary += "### Result: ${{ matrix.mode }}"
+          $summary += "| Test | Status | Time (s) | Notes |"
           $summary += "| :--- | :--- | :---: | :--- |"
 
           if ("${{ matrix.mode }}" -eq "hamuul") {
-            # 1. Suite local de Hamuul (check_all.py / pytest)
-            if (Test-Path "check_all.py") {
+            if (Test-Path "harness2/check_all.py") {
               $t0 = Get-Date
-              python check_all.py
+              python harness2/check_all.py
               $status = if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL ($LASTEXITCODE)" }
               $elapsed = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
-              $summary += "| check_all.py | $status | $elapsed | Suite principal |"
+              $summary += "| check_all.py | $status | $elapsed | Main fail-closed gate |"
             } else {
-              $summary += "| check_all.py | SKIP | 0 | No encontrado en raiz |"
+              $summary += "| check_all.py | SKIP | 0 | Not found |"
             }
 
             $t0 = Get-Date
-            pytest -q
+            pytest harness2/tests -q
             $status = if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL ($LASTEXITCODE)" }
             $elapsed = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
-            $summary += "| pytest (guardrails) | $status | $elapsed | Tests del repo |"
+            $summary += "| pytest (guardrails) | $status | $elapsed | Adversarial tests |"
           } else {
-            # Baseline: entorno limpio sin reglas ni guardrails de Hamuul
-            $summary += "| check_all.py | N/A | 0 | Baseline sin Hamuul |"
-            $summary += "| pytest (guardrails) | N/A | 0 | Baseline sin Hamuul |"
+            $summary += "| check_all.py | N/A | 0 | Baseline without Hamuul |"
+            $summary += "| pytest (guardrails) | N/A | 0 | Baseline without Hamuul |"
           }
 
-          # 2. Pruebas comunes de entorno limpio (Terminal-Bench PowerShell)
           $t0 = Get-Date
           $pyCount = (Get-ChildItem -Recurse -Filter "*.py" -File | Where-Object { $_.FullName -notmatch "\\(\.git|venv)\\" }).Count
           $elapsed = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
-          $summary += "| Conteo .py (PowerShell) | PASS | $elapsed | $pyCount archivos encontrados |"
+          $summary += "| Count .py files (PowerShell) | PASS | $elapsed | $pyCount files found |"
 
           $total = [math]::Round(((Get-Date) - $start).TotalSeconds, 2)
           $summary += ""
-          $summary += "**Tiempo total del runner:** ${total}s"
+          $summary += "**Total runner time:** ${total}s"
 
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
